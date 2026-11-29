@@ -99,3 +99,22 @@ Explain the topic in plain language.
 ```
 
 The directory must be named `explain-concept`. An optional `evals/evals.json` can hold realistic requests, expected outcomes, and fixture paths. Evaluations are authoring guidance, not a condition of package validity. A skill or MCP reference expresses a desired capability and is paired with a named instruction in the body. Actual discovery, permissions, and availability remain with the client.
+
+A prompt that declares capabilities explicitly instructs the agent how to use each one:
+
+````markdown
+---
+name: ui-concept
+description: Develop and review a UI concept.
+skills:
+  - designkit:design
+mcp:
+  - figma
+---
+
+Invoke the `designkit:design` skill to develop the UI direction.
+Use the `figma` MCP server to inspect the selected design.
+If either capability is unavailable, report it and proceed only as appropriate.
+````
+
+These identifiers are illustrative. Their presence neither installs a capability nor authorizes an action; the client resolves them and applies its own invocation and permission rules.
