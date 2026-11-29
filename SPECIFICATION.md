@@ -17,7 +17,7 @@ The key words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** have the meanings 
 
 ## 2. Package and filesystem boundaries
 
-`PROMPT.md` MUST resolve within the package root after symlink resolution. Other files and directories are optional; their semantics are not standardized unless stated here. The entry file MUST be UTF-8 and contain YAML frontmatter followed by a nonempty Markdown body.
+`PROMPT.md` MUST resolve within the package root after symlink resolution. The entry file MUST be UTF-8 and contain YAML frontmatter followed by a nonempty Markdown body. Optional `examples/`, `assets/`, and `evals/` directories MUST NOT contain another entry named `PROMPT.md` in any letter case, at any depth, including through a directory symlink. Supporting directories reached through symlinks MUST resolve inside the package root. Clients MUST NOT recursively discover prompt packages within these supporting directories after identifying their parent package. Other files and directories are optional; their semantics are not standardized unless stated here.
 
 All relative Markdown file links and local skill references MUST resolve inside the package root after symlink resolution. Missing local files are invalid. Anchors and absolute web links are not local files. Clients SHOULD limit resource sizes; they MAY reject resources exceeding documented safety limits, including excessive alias expansion.
 
@@ -97,7 +97,7 @@ description: Explain a topic with a simple example.
 Explain the topic in plain language.
 ```
 
-The directory must be named `explain-concept`. An optional `evals/evals.json` can hold realistic requests, expected outcomes, and fixture paths. Evaluations are authoring guidance, not a condition of package validity. A skill or MCP reference expresses a desired capability and is paired with a named instruction in the body. Actual discovery, permissions, and availability remain with the client.
+The directory must be named `explain-concept`. Optional `examples/` show concrete applications, `assets/` contain supporting resources, and `evals/` can hold evaluation cases and fixtures. Their internal formats and the presence of evaluations are not conditions of package validity; the package boundary and single-entry rules still apply. A skill or MCP reference expresses a desired capability and is paired with a named instruction in the body. Actual discovery, permissions, and availability remain with the client.
 
 A prompt that declares capabilities explicitly instructs the agent how to use each one:
 

@@ -47,6 +47,26 @@ export function validate(directory) {
   catch (error) { add('yaml', `Invalid YAML: ${error.message}`); return result(); }
   const version = data?.metadata?.['agent-prompts-version'];
   if (typeof version === 'string' && /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version) && version !== '0.1') { add('unsupported-version', `Unsupported format version: ${version}`); return result(data, match[2], 'unsupported'); }
+  const supportRoot = fs.realpathSync(directory);
+  const visited = new Set();
+  function checkSupportingDirectory(dir) {
+    try {
+      const resolved = fs.realpathSync(dir);
+      if (!resolved.startsWith(supportRoot + path.sep)) throw new Error('outside package root');
+      if (visited.has(resolved)) return;
+      visited.add(resolved);
+      for (const entry of fs.readdirSync(resolved, { withFileTypes: true })) {
+        const child = path.join(resolved, entry.name);
+        if (entry.name.toLowerCase() === 'prompt.md') add('nested-prompt', `nested prompt entry: ${child}`);
+        else if (entry.isDirectory() || (entry.isSymbolicLink() && fs.existsSync(child) && fs.statSync(child).isDirectory())) checkSupportingDirectory(child);
+      }
+    } catch (error) { add('support-directory', `cannot inspect supporting directory ${dir}: ${error.message}`); }
+  }
+  for (const name of ['examples', 'assets', 'evals']) {
+    const dir = path.join(supportRoot, name);
+    try { fs.lstatSync(dir); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+    checkSupportingDirectory(dir);
+  }
   if (!schemaCheck(data)) for (const error of schemaCheck.errors) add('schema', `${error.instancePath || '/'} ${error.message}`);
   if (!data || typeof data !== 'object' || Array.isArray(data)) return result(data, match[2]);
   if (typeof data.name === 'string' && data.name !== path.basename(path.resolve(directory))) add('package-name', 'name must match package directory');

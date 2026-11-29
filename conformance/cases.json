@@ -448,7 +448,7 @@
     {
       "id": "unicode-boundary-is-not-a-mention",
       "package": "test-prompt",
-      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [review]\n---\n\nUse pr\u00e9review to check the code.\n",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [review]\n---\n\nUse préreview to check the code.\n",
       "expect": {
         "status": "invalid",
         "code": "missing-capability-mention"
@@ -496,6 +496,105 @@
       "expect": {
         "status": "invalid",
         "code": "schema"
+      }
+    },
+    {
+      "id": "nested-prompt-examples",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/scenario/pRoMpT.md": "Not a separate prompt."
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "nested-prompt"
+      }
+    },
+    {
+      "id": "nested-prompt-assets",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "assets/scenario/pRoMpT.md": "Not a separate prompt."
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "nested-prompt"
+      }
+    },
+    {
+      "id": "nested-prompt-evals",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "evals/scenario/pRoMpT.md": "Not a separate prompt."
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "nested-prompt"
+      }
+    },
+    {
+      "id": "ordinary-supporting-files",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/case.md": "Illustrative outcome.",
+        "assets/reference.txt": "Asset.",
+        "evals/evals.json": "{}"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "nested-prompt-through-symlink",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "assets/nested/PROMPT.md": "invalid"
+      },
+      "symlinks": {
+        "examples/linked": "assets/nested"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "nested-prompt"
+      }
+    },
+    {
+      "id": "supporting-directory-symlink-escape",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "symlinks": {
+        "examples/outside": ".."
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "support-directory"
+      }
+    },
+    {
+      "id": "supporting-directory-symlink-cycle",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "symlinks": {
+        "examples/cycle": "examples"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "broken-supporting-directory-symlink",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "symlinks": {
+        "examples": "missing-directory"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "support-directory"
       }
     }
   ],
