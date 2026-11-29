@@ -7,6 +7,8 @@ from pathlib import Path
 from independent import render, resolve_reference, validate
 
 suite = json.loads((Path(__file__).parent / 'cases.json').read_text(encoding='utf-8'))
+if suite.get('suite_version') != 2:
+    raise SystemExit(f"Unsupported conformance suite version: {suite.get('suite_version')}")
 failures = []
 
 
