@@ -5,6 +5,7 @@ import path from 'node:path';
 import { validate, render, resolveReference } from '../scripts/validate.mjs';
 
 const suite = JSON.parse(fs.readFileSync(new URL('./cases.json', import.meta.url), 'utf8'));
+if (suite.suite_version !== 2) throw new Error(`Unsupported conformance suite version: ${suite.suite_version}`);
 let failures = 0;
 function check(id, fn) {
   try { fn(); console.log(`PASS ${id}`); }
