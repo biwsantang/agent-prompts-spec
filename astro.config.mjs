@@ -11,6 +11,7 @@ export default defineConfig({
     title: 'Agent Prompts',
     description: 'A draft open format for reusable agent prompts.',
     customCss: ['./website/src/styles/custom.css'],
+    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/biwsantang/agent-prompts-spec' }],
     sidebar: [
       { label: 'Introduction', items: ['guides/overview', 'guides/quickstart', 'guides/examples'] },
       { label: 'For authors', items: ['guides/creating-prompts', 'guides/arguments', 'guides/versioning', 'guides/using-skills', 'guides/using-mcp', 'guides/evaluating-prompts', 'guides/packaging'] },
