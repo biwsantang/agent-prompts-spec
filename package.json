@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/check-source.mjs && node --test && node scripts/check-examples.mjs && node scripts/check-docs.mjs",
+    "check": "node scripts/check-source.mjs && node --test && npm run conformance:node && npm run conformance:python && node scripts/check-examples.mjs && node scripts/check-docs.mjs",
     "build": "node scripts/prepare-docs.mjs && astro build",
     "dev": "node scripts/prepare-docs.mjs && astro dev",
-    "check:site": "node scripts/check-site.mjs"
+    "check:site": "node scripts/check-site.mjs",
+    "conformance:node": "node conformance/run-node.mjs",
+    "conformance:python": "uv run --no-project --python 3.13 --with ruamel.yaml==0.18.17 --with markdown-it-py==4.3.0 python conformance/run-python.py"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",

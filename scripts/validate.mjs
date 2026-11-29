@@ -11,6 +11,9 @@ const placeholder = /(?<!\\)\{\{([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\}\}/g;
 
 export function validate(directory) {
   const errors = [];
+  const codes = [];
+  const add = (code, message) => { errors.push(message); codes.push(code); };
+  const result = (data, body, status) => ({ errors, codes: [...new Set(codes)], data, body, status: status ?? (errors.length ? 'invalid' : 'valid') });
   let text;
   try {
     const packageRoot = fs.realpathSync(directory);
@@ -18,19 +21,28 @@ export function validate(directory) {
     if (!entry.startsWith(packageRoot + path.sep)) throw new Error('PROMPT.md outside package root');
     text = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(entry));
   }
-  catch (error) { return { errors: [`PROMPT.md: ${error.message}`] }; }
+  catch (error) { add('entry', `PROMPT.md: ${error.message}`); return result(); }
   const match = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)([\s\S]*)$/.exec(text);
-  if (!match) return { errors: ['Invalid YAML frontmatter delimiters'] };
+  if (!match) { add('frontmatter', 'Invalid YAML frontmatter delimiters'); return result(); }
   let data;
-  try { data = YAML.parse(match[1], { uniqueKeys: true, maxAliasCount: 100 }); }
-  catch (error) { return { errors: [`Invalid YAML: ${error.message}`] }; }
-  if (!schemaCheck(data)) errors.push(...schemaCheck.errors.map(e => `${e.instancePath || '/'} ${e.message}`));
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return { errors };
-  if (typeof data.name === 'string' && data.name !== path.basename(path.resolve(directory))) errors.push('name must match package directory');
-  if (!match[2].trim()) errors.push('Markdown body must not be empty');
+  try {
+    const document = YAML.parseDocument(match[1], { uniqueKeys: true, version: '1.2', schema: 'core' });
+    if (document.errors.length || document.warnings.length) throw document.errors[0] ?? document.warnings[0];
+    let invalidKey = false;
+    YAML.visit(document, { Pair(_, pair) { if (!YAML.isScalar(pair.key) || typeof pair.key.value !== 'string') invalidKey = true; } });
+    if (invalidKey) { add('schema', 'mapping keys must be strings'); return result(); }
+    data = document.toJS({ maxAliasCount: 100 });
+  }
+  catch (error) { add('yaml', `Invalid YAML: ${error.message}`); return result(); }
+  const version = data?.metadata?.['agent-prompts-version'];
+  if (typeof version === 'string' && /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version) && version !== '0.1') { add('unsupported-version', `Unsupported format version: ${version}`); return result(data, match[2], 'unsupported'); }
+  if (!schemaCheck(data)) for (const error of schemaCheck.errors) add('schema', `${error.instancePath || '/'} ${error.message}`);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return result(data, match[2]);
+  if (typeof data.name === 'string' && data.name !== path.basename(path.resolve(directory))) add('package-name', 'name must match package directory');
+  if (!match[2].trim()) add('body', 'Markdown body must not be empty');
   const names = Array.isArray(data.arguments) ? data.arguments.map(arg => arg?.name).filter(name => typeof name === 'string') : [];
-  if (new Set(names).size !== names.length) errors.push('duplicate argument name');
-  for (const found of match[2].matchAll(placeholder)) if (!names.includes(found[1])) errors.push(`undeclared argument: ${found[1]}`);
+  if (new Set(names).size !== names.length) add('duplicate-argument', 'duplicate argument name');
+  for (const found of match[2].matchAll(placeholder)) if (!names.includes(found[1])) add('undeclared-argument', `undeclared argument: ${found[1]}`);
   const root = fs.realpathSync(directory);
   function checkLocal(relative, expectedSkill = false) {
     try {
@@ -40,7 +52,7 @@ export function validate(directory) {
         const skillFile = fs.realpathSync(path.join(candidate, 'SKILL.md'));
         if (!skillFile.startsWith(root + path.sep) || !fs.statSync(skillFile).isFile()) throw new Error('SKILL.md outside package root or not a file');
       }
-    } catch (error) { errors.push(`unsafe or missing local path ${relative}: ${error.message}`); }
+    } catch (error) { add('local-reference', `unsafe or missing local path ${relative}: ${error.message}`); }
   }
   if (Array.isArray(data.skills)) for (const skill of data.skills) if (typeof skill === 'string' && skill.startsWith('./')) checkLocal(skill, true);
   const tokens = new MarkdownIt().parse(match[2], {});
@@ -48,14 +60,30 @@ export function validate(directory) {
     const target = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null;
     if (target && !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) checkLocal(target);
   }
-  return { errors, data, body: match[2] };
+  return result(data, match[2]);
 }
 
 export function render(data, body, values = {}) {
+  const version = data.metadata?.['agent-prompts-version'];
+  if (version !== undefined && (typeof version !== 'string' || !/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version))) throw new Error('invalid-version');
+  if (version !== undefined && version !== '0.1') throw new Error('unsupported-version');
   const args = new Map((data.arguments ?? []).map(arg => [arg.name, arg]));
+  for (const found of body.matchAll(placeholder)) if (!args.has(found[1])) throw new Error(`undeclared-argument: ${found[1]}`);
   for (const arg of args.values()) if (arg.required && !Object.hasOwn(values, arg.name)) throw new Error(`missing required argument: ${arg.name}`);
   for (const [name, value] of Object.entries(values)) if (!args.has(name) || typeof value !== 'string') throw new Error(`invalid argument value: ${name}`);
   return body.replace(/(\\?)\{\{([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\}\}/g, (_, escape, name) => escape ? `{{${name}}}` : (Object.hasOwn(values, name) ? values[name] : ''));
+}
+
+
+// Resolution is a pure lookup over a client-supplied inventory, not installation or access.
+export function resolveReference(kind, reference, inventory) {
+  if (!['skill', 'mcp'].includes(kind) || typeof reference !== 'string' || !Array.isArray(inventory)) throw new Error('invalid resolution input');
+  if (!reference.trim() || inventory.some(item => !item || !['skill', 'mcp'].includes(item.kind) || typeof item.reference !== 'string' || !item.reference.trim() || typeof item.identity !== 'string' || !item.identity.trim())) throw new Error('invalid-inventory');
+  if (kind === 'skill' && reference.startsWith('./')) return { status: 'local' };
+  const matches = new Set(inventory.filter(item => item.kind === kind && item.reference === reference).map(item => item.identity));
+  if (!matches.size) return { status: 'missing' };
+  if (matches.size > 1) return { status: 'ambiguous' };
+  return { status: 'resolved', identity: [...matches][0] };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

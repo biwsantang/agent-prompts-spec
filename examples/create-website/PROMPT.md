@@ -1,6 +1,8 @@
 ---
 name: create-website
 description: Design, implement, and verify a website.
+metadata:
+  agent-prompts-version: "0.1"
 arguments:
   - name: goal
     description: The requested goal.

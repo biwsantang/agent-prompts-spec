@@ -9,10 +9,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: astral-sh/setup-uv@v6
       - run: npm ci
       - run: npm run check
       - run: npm run build
-      - uses: astral-sh/setup-uv@v6
       - run: uvx skills-ref validate skills/prompt-creator
       - name: Check responsive layout and accessibility
         run: |

@@ -4,3 +4,5 @@ dist/
 website/src/content/docs/reference/specification.md
 website/src/content/docs/guides/
 website/public/schemas/
+__pycache__/
+website/public/conformance/

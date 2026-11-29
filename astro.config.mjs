@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 
 export default defineConfig({
   srcDir: './website/src',
+  publicDir: './website/public',
   outDir: './website/dist',
   site: process.env.SITE_URL || 'https://biwsantang.github.io',
   base: process.env.BASE_PATH || '/agent-prompts-spec',
@@ -13,9 +14,9 @@ export default defineConfig({
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/biwsantang/agent-prompts-spec' }],
     sidebar: [
       { label: 'Introduction', items: ['guides/overview', 'guides/quickstart', 'guides/examples'] },
-      { label: 'For authors', items: ['guides/creating-prompts', 'guides/arguments', 'guides/using-skills', 'guides/using-mcp', 'guides/evaluating-prompts', 'guides/packaging'] },
+      { label: 'For authors', items: ['guides/creating-prompts', 'guides/arguments', 'guides/versioning', 'guides/using-skills', 'guides/using-mcp', 'guides/evaluating-prompts', 'guides/packaging'] },
       { label: 'For implementers', items: ['guides/client-integration', 'guides/conformance', 'guides/design-decisions'] },
-      { label: 'Reference', items: ['reference/specification', 'guides/governance'] }
+      { label: 'Reference', items: ['reference/specification', 'guides/review', 'guides/governance'] }
     ]
   })]
 });

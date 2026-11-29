@@ -1,0 +1,591 @@
+{
+  "suite_version": 1,
+  "format_version": "0.1",
+  "validation": [
+    {
+      "id": "minimal",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "explicit-version",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  agent-prompts-version: \"0.1\"\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "unknown-version",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  agent-prompts-version: \"0.2\"\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "unsupported",
+        "code": "unsupported-version"
+      }
+    },
+    {
+      "id": "numeric-version",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  agent-prompts-version: 0.1\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "author-version-is-not-format-version",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  version: \"8.0\"\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "metadata-preserved",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  example.org/key: \"hello\"\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid",
+        "metadata": {
+          "example.org/key": "hello"
+        }
+      }
+    },
+    {
+      "id": "unknown-field",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nfuture: true\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "missing-description",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "duplicate-yaml-key",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nname: test-prompt\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "yaml"
+      }
+    },
+    {
+      "id": "malformed-yaml",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\narguments: [\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "yaml"
+      }
+    },
+    {
+      "id": "name-mismatch",
+      "package": "test-prompt",
+      "prompt": "---\nname: different\ndescription: A prompt.\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "package-name"
+      }
+    },
+    {
+      "id": "invalid-name",
+      "package": "test-prompt",
+      "prompt": "---\nname: test--prompt\ndescription: A prompt.\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "empty-body",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\n\n",
+      "expect": {
+        "status": "invalid",
+        "code": "body"
+      }
+    },
+    {
+      "id": "duplicate-arguments",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\narguments:\n  - {name: goal, description: One}\n  - {name: goal, description: Two}\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "duplicate-argument"
+      }
+    },
+    {
+      "id": "undeclared-placeholder",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\nDo {{task}}.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "undeclared-argument"
+      }
+    },
+    {
+      "id": "escaped-placeholder",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\nDocument \\{{task}}.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "declared-argument",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\narguments:\n  - {name: task, description: Task, required: true}\n---\n\nDo {{task}}.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "yaml-alias",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: &d Useful prompt.\nmetadata: {copy: *d}\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "unresolved-names-are-structural",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [plugin:absent]\nmcp: [absent]\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "valid-local-link",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\n[Read](notes.md)\n",
+      "expect": {
+        "status": "valid"
+      },
+      "files": {
+        "notes.md": "Notes\n"
+      }
+    },
+    {
+      "id": "missing-local-link",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\n[Read](notes.md)\n",
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "outside-local-link",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\n[Read](../outside.txt)\n",
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      },
+      "outside": {
+        "outside.txt": "outside"
+      }
+    },
+    {
+      "id": "valid-local-skill",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [./skill]\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      },
+      "files": {
+        "skill/SKILL.md": "# Skill\n"
+      }
+    },
+    {
+      "id": "missing-local-skill",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [./skill]\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "reference-style-link",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\n[Read][doc]\n\n[doc]: ../outside.txt\n",
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      },
+      "outside": {
+        "outside.txt": "outside"
+      }
+    },
+    {
+      "id": "entry-symlink-escape",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "entry"
+      },
+      "entry_symlink": true
+    },
+    {
+      "id": "yaml12-plain-yes",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: yes\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "yaml12-date-is-string",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: 2026-11-29\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "non-string-metadata-key",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  true: value\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "unresolved-yaml-tag",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  key: !custom value\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "yaml"
+      }
+    },
+    {
+      "id": "known-yaml-tag",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  key: !!str 123\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "malformed-version",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  agent-prompts-version: \"1.0.0\"\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "leading-zero-version",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nmetadata:\n  agent-prompts-version: \"01.2\"\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "yaml12-merge-key-is-string",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A prompt.\nmetadata:\n  <<: value\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid",
+        "metadata": {
+          "<<": "value"
+        }
+      }
+    },
+    {
+      "id": "metadata-prototype-key",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A prompt.\nmetadata:\n  __proto__: safe\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "valid",
+        "metadata": {
+          "__proto__": "safe"
+        }
+      }
+    }
+  ],
+  "rendering": [
+    {
+      "id": "single-pass",
+      "arguments": [
+        {
+          "name": "required",
+          "required": true
+        },
+        {
+          "name": "optional"
+        }
+      ],
+      "body": "{{required}} {{optional}} \\{{required}}",
+      "values": {
+        "required": "{{optional}}"
+      },
+      "expect": {
+        "output": "{{optional}}  {{required}}"
+      }
+    },
+    {
+      "id": "missing-required",
+      "arguments": [
+        {
+          "name": "goal",
+          "required": true
+        }
+      ],
+      "body": "{{goal}}",
+      "values": {},
+      "expect": {
+        "error": "missing-required"
+      }
+    },
+    {
+      "id": "non-string",
+      "arguments": [
+        {
+          "name": "goal"
+        }
+      ],
+      "body": "{{goal}}",
+      "values": {
+        "goal": 5
+      },
+      "expect": {
+        "error": "invalid-value"
+      }
+    },
+    {
+      "id": "unknown-argument",
+      "arguments": [],
+      "body": "Hello",
+      "values": {
+        "extra": "x"
+      },
+      "expect": {
+        "error": "invalid-value"
+      }
+    },
+    {
+      "id": "unsupported-version",
+      "metadata": {
+        "agent-prompts-version": "0.2"
+      },
+      "arguments": [],
+      "body": "Hello",
+      "values": {},
+      "expect": {
+        "error": "unsupported-version"
+      }
+    },
+    {
+      "id": "undeclared-placeholder",
+      "arguments": [],
+      "body": "{{goal}}",
+      "values": {},
+      "expect": {
+        "error": "undeclared-argument"
+      }
+    },
+    {
+      "id": "malformed-version",
+      "metadata": {
+        "agent-prompts-version": "1.0.0"
+      },
+      "arguments": [],
+      "body": "Hello",
+      "values": {},
+      "expect": {
+        "error": "invalid-version"
+      }
+    }
+  ],
+  "resolution": [
+    {
+      "id": "missing",
+      "kind": "skill",
+      "reference": "plugin:review",
+      "inventory": [],
+      "expect": {
+        "status": "missing"
+      }
+    },
+    {
+      "id": "match",
+      "kind": "skill",
+      "reference": "plugin:review",
+      "inventory": [
+        {
+          "kind": "skill",
+          "reference": "plugin:review",
+          "identity": "one"
+        }
+      ],
+      "expect": {
+        "status": "resolved",
+        "identity": "one"
+      }
+    },
+    {
+      "id": "duplicate-identity",
+      "kind": "skill",
+      "reference": "plugin:review",
+      "inventory": [
+        {
+          "kind": "skill",
+          "reference": "plugin:review",
+          "identity": "one"
+        },
+        {
+          "kind": "skill",
+          "reference": "plugin:review",
+          "identity": "one"
+        }
+      ],
+      "expect": {
+        "status": "resolved",
+        "identity": "one"
+      }
+    },
+    {
+      "id": "ambiguous",
+      "kind": "skill",
+      "reference": "plugin:review",
+      "inventory": [
+        {
+          "kind": "skill",
+          "reference": "plugin:review",
+          "identity": "one"
+        },
+        {
+          "kind": "skill",
+          "reference": "plugin:review",
+          "identity": "two"
+        }
+      ],
+      "expect": {
+        "status": "ambiguous"
+      }
+    },
+    {
+      "id": "case-sensitive",
+      "kind": "skill",
+      "reference": "Plugin:review",
+      "inventory": [
+        {
+          "kind": "skill",
+          "reference": "plugin:review",
+          "identity": "one"
+        }
+      ],
+      "expect": {
+        "status": "missing"
+      }
+    },
+    {
+      "id": "kind-sensitive",
+      "kind": "mcp",
+      "reference": "server",
+      "inventory": [
+        {
+          "kind": "skill",
+          "reference": "server",
+          "identity": "one"
+        }
+      ],
+      "expect": {
+        "status": "missing"
+      }
+    },
+    {
+      "id": "local-skill",
+      "kind": "skill",
+      "reference": "./skill",
+      "inventory": [],
+      "expect": {
+        "status": "local"
+      }
+    },
+    {
+      "id": "mcp-dot-is-opaque",
+      "kind": "mcp",
+      "reference": "./server",
+      "inventory": [
+        {
+          "kind": "mcp",
+          "reference": "./server",
+          "identity": "m"
+        }
+      ],
+      "expect": {
+        "status": "resolved",
+        "identity": "m"
+      }
+    },
+    {
+      "id": "external-opaque",
+      "kind": "skill",
+      "reference": "github:example/repo/skill",
+      "inventory": [
+        {
+          "kind": "skill",
+          "reference": "github:example/repo/skill",
+          "identity": "remote"
+        }
+      ],
+      "expect": {
+        "status": "resolved",
+        "identity": "remote"
+      }
+    },
+    {
+      "id": "invalid-identity",
+      "kind": "skill",
+      "reference": "plugin:review",
+      "inventory": [
+        {
+          "kind": "skill",
+          "reference": "plugin:review",
+          "identity": ""
+        }
+      ],
+      "expect": {
+        "error": "invalid-inventory"
+      }
+    },
+    {
+      "id": "invalid-kind-record",
+      "kind": "mcp",
+      "reference": "server",
+      "inventory": [
+        {
+          "kind": "plugin",
+          "reference": "server",
+          "identity": "id"
+        }
+      ],
+      "expect": {
+        "error": "invalid-inventory"
+      }
+    }
+  ]
+}

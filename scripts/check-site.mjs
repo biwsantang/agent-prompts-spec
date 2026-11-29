@@ -1,11 +1,19 @@
 import { chromium } from 'playwright-core';
 import AxeBuilder from '@axe-core/playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
 const base = process.env.SITE_TEST_URL;
 const executablePath = process.env.CHROME_PATH;
 if (!base || !executablePath) throw new Error('Set SITE_TEST_URL and CHROME_PATH to test the running site.');
+for (const asset of ['schemas/prompt.schema.json', 'conformance/cases.json']) {
+  const response = await fetch(new URL(asset, base));
+  if (!response.ok) throw new Error(`${asset}: HTTP ${response.status}`);
+  assert.deepEqual(await response.json(), JSON.parse(fs.readFileSync(asset, 'utf8')));
+  console.log(`PASS published ${asset}`);
+}
 const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
 try {
-  for (const width of [390, 1440]) for (const route of ['', 'guides/quickstart/', 'reference/specification/']) {
+  for (const width of [390, 1440]) for (const route of ['', 'guides/quickstart/', 'guides/conformance/', 'guides/review/', 'reference/specification/']) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' });

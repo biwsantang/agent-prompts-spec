@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const roots = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'SPECIFICATION.md', 'astro.config.mjs', 'docs', 'examples', 'scripts', 'skills', 'tests', 'authoring'];
+const roots = ['README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'SPECIFICATION.md', 'astro.config.mjs', 'docs', 'examples', 'scripts', 'skills', 'tests', 'authoring', 'conformance'];
 let failures = 0;
 function visit(file) {
   if (!fs.existsSync(file)) return;
