@@ -11,3 +11,9 @@ mcp:
 # Task
 
 Review the requested change. Report actionable findings with evidence, severity, and verification gaps.
+
+- Invoke the `engkit:review` skill to review the requested change for actionable findings.
+- Invoke the `github:example-org/shared-skills/review` skill to apply the external review skill if it is configured and available.
+- Use the `github` MCP server to retrieve the requested change and review context.
+
+Use only capabilities that are available and authorized. If a declared capability is unavailable, report it and decide whether the task can proceed safely with the available evidence.

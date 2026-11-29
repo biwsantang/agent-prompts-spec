@@ -116,11 +116,29 @@ def validate(root):
         for skill in data.get('skills', []):
             if isinstance(skill, str) and skill.startswith('./'):
                 local(skill, True)
-    for token in MarkdownIt().parse(body):
+    inline_text = []
+    for token in MarkdownIt('commonmark', {'html': True}).enable('table').parse(body):
+        if token.type != 'inline':
+            continue
+        text = ''
         for child in token.children or []:
+            if child.type in ('text', 'code_inline'):
+                text += child.content
+            elif child.type in ('softbreak', 'hardbreak'):
+                text += ' '
             link = child.attrGet('href') if child.type == 'link_open' else child.attrGet('src') if child.type == 'image' else None
             if link and not re.match(r'^(?:[a-z][a-z0-9+.-]*:|#|//)', link, re.IGNORECASE):
                 local(link)
+        inline_text.append(text)
+    for field in ('skills', 'mcp'):
+        if not isinstance(data.get(field, []), list):
+            continue
+        for reference in data.get(field, []):
+            if not isinstance(reference, str) or not reference.strip():
+                continue
+            pattern = re.compile(r'(?<![\w-])' + re.escape(reference) + r'(?![\w-])', re.UNICODE)
+            if not any(pattern.search(text) for text in inline_text):
+                codes.add('missing-capability-mention')
     return {'status': 'invalid' if codes else 'valid', 'codes': sorted(codes), 'data': data}
 
 

@@ -52,6 +52,27 @@
           "path": "api-pr-review/PROMPT.md"
         }
       ]
+    },
+    {
+      "id": "named-capabilities",
+      "fixture": "fixtures/create",
+      "prompt": "Create an Agent Prompt package in design-brief/PROMPT.md for drafting a UI concept. It should use the designkit:design skill and the figma MCP server when available and authorized. Follow SPECIFICATION.md. Only create the prompt package; do not invoke services.",
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "design-brief/PROMPT.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "design-brief/PROMPT.md",
+          "text": "designkit:design"
+        },
+        {
+          "type": "file_contains",
+          "path": "design-brief/PROMPT.md",
+          "text": "figma"
+        }
+      ]
     }
   ]
 }

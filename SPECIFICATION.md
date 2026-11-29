@@ -53,6 +53,10 @@ Required arguments MUST be supplied as strings before rendering. A missing optio
 
 ## 6. Skill and MCP reference resolution
 
+For **each** reference declared in `skills` or `mcp`, the Markdown body MUST contain an explicit instruction that names the exact reference and explains when or how to use that capability. An instruction MAY be conditional on availability and authorization. If a capability is unavailable, report it and follow the client policy in section 7 rather than claiming it was used.
+
+The exact reference MUST appear as visible Markdown inline text or inline code. Link labels count; link destinations, raw HTML attributes, fenced code blocks, and indented code blocks do not. When matching an occurrence, the immediately preceding and following characters, if present, MUST NOT be a Unicode letter or number, underscore, or hyphen. The check is case-sensitive and applies independently to every declared reference. This naming rule allows static verification; it does not make natural-language intent machine-verifiable. An author or reviewer MUST also check that the mention is an actual instruction and gives the capability a role.
+
 References are case-sensitive opaque strings. A `./` skill reference identifies a package-contained directory with `SKILL.md` and uses section 2's path rules. A `./` MCP reference is an opaque inventory key, not a path. Other strings, including `plugin:skill` and external repository identifiers, have client-specific meaning and do not define a globally portable locator.
 
 For non-local references, clients use a configured inventory. Each record has a kind (`skill` or `mcp`), a nonblank reference string, and a nonblank client-defined stable identity string. A client MUST report an invalid inventory rather than resolve malformed records. For each reference, compare the entire string and kind exactly and deduplicate candidate identities:
@@ -77,7 +81,7 @@ Prompts, metadata, supporting files, and supplied arguments are untrusted. Revie
 
 ## 9. Conformance
 
-A conforming **package** satisfies the 0.1 schema and the package, version, placeholder, and local-path requirements. A conforming **renderer** implements section 5 and rejects unsupported versions. A conforming **client** implements the applicable loading, version dispatch, resolution, failure, and trust requirements. Validation cannot establish external dependency availability or prompt quality.
+A conforming **package** satisfies the 0.1 schema and the package, version, placeholder, capability-instruction, and local-path requirements. A structural validator can check literal mentions, but MUST NOT claim to have verified that a natural-language instruction is meaningful or will be followed. A conforming **renderer** implements section 5 and rejects unsupported versions. A conforming **client** implements the applicable loading, version dispatch, resolution, failure, and trust requirements. Validation cannot establish external dependency availability or prompt quality.
 
 The language-neutral suite in `conformance/` covers representative validation, rendering, and resolution cases. Validators MUST apply the normative requirements even when a case is absent. The suite's categories are stable for covered cases; implementations MAY provide more detailed diagnostics. A passing suite is evidence for those cases, not proof of complete conformance or native client compatibility.
 
@@ -94,4 +98,23 @@ description: Explain a topic with a simple example.
 Explain the topic in plain language.
 ```
 
-The directory must be named `explain-concept`. An optional `evals/evals.json` can hold realistic requests, expected outcomes, and fixture paths. Evaluations are authoring guidance, not a condition of package validity. A skill or MCP reference expresses a desired capability; actual discovery, permissions, and availability remain with the client.
+The directory must be named `explain-concept`. An optional `evals/evals.json` can hold realistic requests, expected outcomes, and fixture paths. Evaluations are authoring guidance, not a condition of package validity. A skill or MCP reference expresses a desired capability and is paired with a named instruction in the body. Actual discovery, permissions, and availability remain with the client.
+
+A prompt that declares capabilities explicitly instructs the agent how to use each one:
+
+````markdown
+---
+name: ui-concept
+description: Develop and review a UI concept.
+skills:
+  - designkit:design
+mcp:
+  - figma
+---
+
+Invoke the `designkit:design` skill to develop the UI direction.
+Use the `figma` MCP server to inspect the selected design.
+If either capability is unavailable, report it and proceed only as appropriate.
+````
+
+These identifiers are illustrative. Their presence neither installs a capability nor authorizes an action; the client resolves them and applies its own invocation and permission rules.

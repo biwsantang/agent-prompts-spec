@@ -28,7 +28,7 @@ The directory and `name` must match. `PROMPT.md` is the only required package fi
 node scripts/agent-prompts.mjs validate /tmp/agent-prompts-quickstart/explain-concept
 ```
 
-Expected output: `Valid prompt package (external references not resolved).` Inspect its metadata with `node scripts/agent-prompts.mjs read /tmp/agent-prompts-quickstart/explain-concept`.
+Expected output: `Valid prompt package (structural checks only; review capability instructions; external references not resolved).` Inspect its metadata with `node scripts/agent-prompts.mjs read /tmp/agent-prompts-quickstart/explain-concept`.
 
 ## 3. Supply an argument and render
 

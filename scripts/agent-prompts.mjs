@@ -13,7 +13,7 @@ if (result.status !== 'valid') {
   process.exit(1);
 }
 try {
-  if (command === 'validate') console.log('Valid prompt package (external references not resolved).');
+  if (command === 'validate') console.log('Valid prompt package (structural checks only; review capability instructions; external references not resolved).');
   if (command === 'read') console.log(JSON.stringify(result.data, null, 2));
   if (command === 'render') {
     const values = options.length ? JSON.parse(fs.readFileSync(options[1], 'utf8')) : {};
