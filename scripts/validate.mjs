@@ -87,7 +87,40 @@ export function validate(directory) {
   }
   if (Array.isArray(data.skills)) for (const skill of data.skills) if (typeof skill === 'string' && skill.startsWith('./')) checkLocal(skill, true);
   const markdown = new MarkdownIt({ html: true });
-  function checkMarkdown(source, base) {
+  function visibleText(children) {
+    return children.map(child => ['text', 'code_inline'].includes(child.type) ? child.content : child.type === 'image' ? visibleText(child.children ?? []) : ['softbreak', 'hardbreak'].includes(child.type) ? ' ' : '').join('');
+  }
+  function headingIds(source) {
+    const tokens = markdown.parse(source, {});
+    const used = new Set();
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].type !== 'heading_open') continue;
+      const children = tokens[i + 1]?.children ?? [];
+      const label = visibleText(children);
+      const base = label.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replace(/ /g, '-');
+      let id = base; let suffix = 0;
+      while (used.has(id)) id = `${base}-${++suffix}`;
+      used.add(id);
+    }
+    return used;
+  }
+  function checkAnchor(target, currentFile, source) {
+    if (!target.includes('#')) return;
+    try {
+      const [before, rawFragment] = target.split('#', 2);
+      if (!rawFragment) return;
+      const name = decodeURIComponent(rawFragment);
+      const relative = before.split('?', 1)[0];
+      const file = relative ? fs.realpathSync(path.resolve(path.dirname(currentFile), decodeURIComponent(relative))) : fs.realpathSync(currentFile);
+      if (file !== root && !file.startsWith(root + path.sep)) throw new Error('outside package root');
+      if (!/\.(?:md|markdown)$/i.test(file)) return;
+      const content = relative ? new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(file)) : source;
+      const body = relative && file === fs.realpathSync(path.join(root, 'PROMPT.md')) ? content.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/, '') : content;
+      if (!headingIds(body).has(name)) add('markdown-anchor', `missing Markdown heading anchor #${name} in ${file}`);
+    } catch (error) { add('local-reference', `cannot inspect Markdown anchor ${target} from ${currentFile}: ${error.message}`); }
+  }
+  function checkMarkdown(source, currentFile) {
+    const base = path.dirname(currentFile);
     const inlineText = [];
     for (const token of markdown.parse(source, {})) {
       if (token.type !== 'inline') continue;
@@ -96,13 +129,16 @@ export function validate(directory) {
         if (child.type === 'text' || child.type === 'code_inline') text += child.content;
         else if (child.type === 'softbreak' || child.type === 'hardbreak') text += ' ';
         const target = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null;
-        if (target && !/^(?:[a-z][a-z0-9+.-]*:|#|\?|\/\/)/i.test(target)) checkLocal(target, false, base);
+        if (target && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) {
+          if (!/^[#?]/.test(target)) checkLocal(target, false, base);
+          checkAnchor(target, currentFile, source);
+        }
       }
       inlineText.push(text);
     }
     return inlineText;
   }
-  const inlineText = checkMarkdown(match[2], root);
+  const inlineText = checkMarkdown(match[2], path.join(root, 'PROMPT.md'));
   function checkSupportingMarkdown(directory, ancestors = new Set()) {
     try {
       const real = fs.realpathSync(directory);
@@ -119,7 +155,7 @@ export function validate(directory) {
           const resolved = fs.realpathSync(child);
           if (resolved !== root && !resolved.startsWith(root + path.sep)) throw new Error(`outside package root: ${child}`);
           const source = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(resolved));
-          checkMarkdown(source, directory);
+          checkMarkdown(source, child);
         }
       }
     } catch (error) { add('local-reference', `cannot inspect supporting Markdown at ${directory}: ${error.message}`); }

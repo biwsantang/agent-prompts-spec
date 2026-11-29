@@ -1,5 +1,6 @@
 """Independent Python implementation of the draft contract, not the JS schema or validator."""
 import re
+import unicodedata
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -138,7 +139,48 @@ def validate(root):
             if isinstance(skill, str) and skill.startswith('./'):
                 local(skill, True)
     markdown = MarkdownIt('commonmark', {'html': True}).enable('table')
-    def check_markdown(source, base):
+    def visible_text(children):
+        return ''.join(child.content if child.type in ('text', 'code_inline') else visible_text(child.children or []) if child.type == 'image' else ' ' if child.type in ('softbreak', 'hardbreak') else '' for child in children)
+
+    def heading_ids(source):
+        tokens = markdown.parse(source)
+        used = set()
+        for index, token in enumerate(tokens):
+            if token.type != 'heading_open':
+                continue
+            children = tokens[index + 1].children or []
+            label = visible_text(children)
+            base = ''.join(c for c in label.lower() if unicodedata.category(c)[0] in ('L', 'N') or c in '_ -').replace(' ', '-')
+            name = base
+            suffix = 0
+            while name in used:
+                suffix += 1
+                name = f'{base}-{suffix}'
+            used.add(name)
+        return used
+
+    def check_anchor(link, current_file, source):
+        if '#' not in link:
+            return
+        try:
+            before, fragment = link.split('#', 1)
+            if not fragment:
+                return
+            name = unquote(fragment, errors='strict')
+            relative = before.split('?', 1)[0]
+            target = (current_file.parent / unquote(relative, errors='strict')).resolve(strict=True) if relative else current_file.resolve(strict=True)
+            target.relative_to(root)
+            if target.suffix.lower() not in ('.md', '.markdown'):
+                return
+            content = target.read_text(encoding='utf-8') if relative else source
+            if relative and target == entry:
+                content = re.sub(r'^---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)', '', content, count=1)
+            if name not in heading_ids(content):
+                codes.add('markdown-anchor')
+        except (OSError, ValueError, UnicodeError, RuntimeError):
+            codes.add('local-reference')
+
+    def check_markdown(source, current_file):
         inline_text = []
         for token in markdown.parse(source):
             if token.type != 'inline':
@@ -150,12 +192,14 @@ def validate(root):
                 elif child.type in ('softbreak', 'hardbreak'):
                     text += ' '
                 link = child.attrGet('href') if child.type == 'link_open' else child.attrGet('src') if child.type == 'image' else None
-                if link and not re.match(r'^(?:[a-z][a-z0-9+.-]*:|#|\?|//)', link, re.IGNORECASE):
-                    local(link, base=base)
+                if link and not re.match(r'^(?:[a-z][a-z0-9+.-]*:|//)', link, re.IGNORECASE):
+                    if not link.startswith(('#', '?')):
+                        local(link, base=current_file.parent)
+                    check_anchor(link, current_file, source)
             inline_text.append(text)
         return inline_text
 
-    inline_text = check_markdown(body, root)
+    inline_text = check_markdown(body, root / 'PROMPT.md')
     def check_supporting_markdown(directory, ancestors=frozenset()):
         try:
             resolved = directory.resolve(strict=True)
@@ -171,7 +215,7 @@ def validate(root):
                 elif child.suffix.lower() in ('.md', '.markdown'):
                     source = child.resolve(strict=True)
                     source.relative_to(root)
-                    check_markdown(source.read_text(encoding='utf-8'), directory)
+                    check_markdown(source.read_text(encoding='utf-8'), child)
         except (OSError, ValueError, UnicodeError, RuntimeError):
             codes.add('local-reference')
     check_supporting_markdown(root)

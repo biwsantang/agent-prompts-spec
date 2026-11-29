@@ -674,7 +674,7 @@
       "package": "example",
       "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
       "files": {
-        "examples/case.md": "[web](https://example.com/nope) [anchor](#section)"
+        "examples/case.md": "# Section\n\n[web](https://example.com/nope) [anchor](#section)"
       },
       "expect": {
         "status": "valid"
@@ -820,6 +820,170 @@
       "expect": {
         "status": "invalid",
         "code": "local-reference"
+      }
+    },
+    {
+      "id": "anchor-same-file",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n# Hello, World!\n\n[go](#hello-world)\n",
+      "files": {},
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-same-file-missing",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n# Hello\n\n[go](#missing)\n",
+      "files": {},
+      "expect": {
+        "status": "invalid",
+        "code": "markdown-anchor"
+      }
+    },
+    {
+      "id": "anchor-cross-file",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#hello-world)\n",
+      "files": {
+        "examples/guide.md": "# Hello, World!\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-cross-file-missing",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#missing)\n",
+      "files": {
+        "examples/guide.md": "# Hello\n"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "markdown-anchor"
+      }
+    },
+    {
+      "id": "anchor-reference-style",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go][guide]\n\n[guide]: examples/guide.md#part-two\n",
+      "files": {
+        "examples/guide.md": "## Part Two\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-duplicate",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#title-1)\n",
+      "files": {
+        "examples/guide.md": "# Title\n\n# Title\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-duplicate-missing",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#title-2)\n",
+      "files": {
+        "examples/guide.md": "# Title\n\n# Title\n"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "markdown-anchor"
+      }
+    },
+    {
+      "id": "anchor-formatted",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#hello-bold-code)\n",
+      "files": {
+        "examples/guide.md": "# Hello **bold** `code`\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-unicode",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#caf%C3%A9)\n",
+      "files": {
+        "examples/guide.md": "# Café\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-with-query",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md?raw=1#title)\n",
+      "files": {
+        "examples/guide.md": "# Title\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-support-to-prompt",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n# Home\n\n",
+      "files": {
+        "examples/guide.md": "[go](../PROMPT.md#home)"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-support-missing",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n# Home\n\n",
+      "files": {
+        "examples/guide.md": "[go](../PROMPT.md#not-home)"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "markdown-anchor"
+      }
+    },
+    {
+      "id": "anchor-external-ignored",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[external](https://example.invalid/file#absent)\n",
+      "files": {},
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-non-markdown-skipped",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[asset](assets/file.svg#section)\n",
+      "files": {
+        "assets/file.svg": "<svg/>"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-image-alt-markdown",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#hello-bold)\n",
+      "files": {
+        "examples/guide.md": "# Hello ![**bold**](../assets/logo.svg)\n",
+        "assets/logo.svg": "<svg/>"
+      },
+      "expect": {
+        "status": "valid"
       }
     }
   ],
