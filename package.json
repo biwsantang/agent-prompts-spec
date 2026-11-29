@@ -1,0 +1,23 @@
+{
+  "name": "agent-prompts-spec",
+  "version": "0.1.0-draft",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --test && node scripts/check-examples.mjs && node scripts/check-docs.mjs",
+    "build": "node scripts/prepare-docs.mjs && astro build",
+    "dev": "node scripts/prepare-docs.mjs && astro dev",
+    "check:site": "node scripts/check-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "ajv": "^8.17.1",
+    "astro": "^7.2.10",
+    "markdown-it": "^15.0.3",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright-core": "^1.65.1"
+  }
+}

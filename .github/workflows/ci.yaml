@@ -1,0 +1,23 @@
+name: Checks
+on: [push, pull_request]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx skills-ref validate skills/prompt-creator
+      - name: Check responsive layout and accessibility
+        run: |
+          mkdir -p /tmp/agent-prompts-site
+          ln -s "$GITHUB_WORKSPACE/website/dist" /tmp/agent-prompts-site/agent-prompts-spec
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory /tmp/agent-prompts-site &
+          for i in {1..20}; do curl --fail -s http://127.0.0.1:4321/agent-prompts-spec/ > /dev/null && break; sleep 1; done
+          SITE_TEST_URL=http://127.0.0.1:4321/agent-prompts-spec/ CHROME_PATH=/usr/bin/google-chrome npm run check:site

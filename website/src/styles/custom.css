@@ -1,0 +1,5 @@
+:root { --sl-color-accent-low: #143b3b; --sl-color-accent: #217f78; --sl-color-accent-high: #b3ece3; }
+:root[data-theme='light'] { --sl-color-accent-low: #d8f2ed; --sl-color-accent: #17685f; --sl-color-accent-high: #123e39; }
+.hero { padding-block: clamp(2rem, 6vw, 5rem); }
+/* The shortcut hint otherwise becomes part of the visible label while the search button's accessible name is only “Search”. */
+site-search button[data-open-modal] > kbd { display: none !important; }

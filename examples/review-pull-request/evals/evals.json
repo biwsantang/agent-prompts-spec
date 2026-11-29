@@ -1,0 +1,11 @@
+{
+  "prompt_name": "review-pull-request",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the changes in this small PR for regressions.",
+      "expected_output": "Actionable findings grounded in the diff; report verification limits.",
+      "files": []
+    }
+  ]
+}

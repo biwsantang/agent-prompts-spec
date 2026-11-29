@@ -1,0 +1,41 @@
+---
+title: Agent Prompts
+description: Reusable prompts. Composable capabilities.
+template: splash
+hero:
+  tagline: A lightweight draft format for sharing reusable task prompts across AI agents.
+  actions:
+    - text: Get started
+      link: ./guides/quickstart/
+      icon: right-arrow
+    - text: Read the specification
+      link: ./reference/specification/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+**Draft 0.1.0** · Independent of any vendor, registry, or marketplace.
+
+## One file is enough
+
+```markdown
+---
+name: explain-concept
+description: Explain a topic using an intuitive example.
+---
+
+Explain the requested concept in plain language.
+```
+
+<CardGrid>
+  <Card title="Portable" icon="document">Share a human-readable Markdown package; client discovery remains client-specific.</Card>
+  <Card title="Composable" icon="puzzle">Reference existing skills and MCP servers without granting permissions or installing anything.</Card>
+  <Card title="Open by design" icon="open-book">A small draft specification, schema, examples, and a reference validator.</Card>
+</CardGrid>
+
+## How the pieces fit
+
+Agent Prompts describes a task; [Agent Skills](https://agentskills.io/) provides reusable agent instructions; [Agent Plugins](https://agent-plugins.org/) packages capabilities; and [MCP](https://modelcontextprotocol.io/) connects clients to external capabilities. These are independent projects. References do not guarantee that a capability is installed or available.
+
+[Explore the examples](./guides/examples/) or [contribute on GitHub](https://github.com/biwsantang/agent-prompts-spec).
