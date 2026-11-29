@@ -1,6 +1,16 @@
 # Quickstart
 
-Create a prompt, validate it, and render an argument locally. You need Node.js 22.12 or later and a checkout of this repository with `npm ci` completed. Commands below use a POSIX shell and run from that checkout. This example uses `/tmp`; choose another directory if preferred.
+Create a prompt, validate it, and render an argument locally. You need Git, Node.js 22.12 or later, and npm. Commands use a POSIX shell and run from the repository checkout; the example package uses `/tmp`.
+
+## 0. Get the reference implementation
+
+```sh
+git clone https://github.com/biwsantang/agent-prompts-spec.git
+cd agent-prompts-spec
+npm ci
+```
+
+If you already have a checkout, run `npm ci` there instead. The reference CLI prepares prompt text; it is not an agent runtime.
 
 ## 1. Create a package
 
@@ -40,4 +50,4 @@ The rendered text is `Explain message queues in plain language. Start with an in
 
 ## 4. Use the result
 
-Copy the rendered text into an agent, or have a client integrate the parser and renderer. This repository does not establish native prompt-package discovery in a particular client. See the client integration guide for an end-to-end demonstration with a capability inventory.
+Copy the rendered text into an agent, or have a client integrate the parser and renderer. This repository does not establish native prompt-package discovery in a particular client. See [how it works](how-it-works.md), [troubleshooting](troubleshooting.md), and the [client integration guide](client-integration.md) for an end-to-end demonstration with a capability inventory.

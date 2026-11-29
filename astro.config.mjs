@@ -13,10 +13,10 @@ export default defineConfig({
     customCss: ['./website/src/styles/custom.css'],
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/biwsantang/agent-prompts-spec' }],
     sidebar: [
-      { label: 'Introduction', items: ['guides/overview', 'guides/quickstart', 'guides/examples'] },
-      { label: 'For authors', items: ['guides/creating-prompts', 'guides/arguments', 'guides/versioning', 'guides/using-skills', 'guides/using-mcp', 'guides/evaluating-prompts', 'guides/packaging'] },
-      { label: 'For implementers', items: ['guides/client-integration', 'guides/conformance', 'guides/design-decisions'] },
-      { label: 'Reference', items: ['reference/specification', 'guides/review', 'guides/governance'] }
+      { label: 'Introduction', items: ['guides/overview', 'guides/how-it-works', 'guides/quickstart', 'guides/compatibility'] },
+      { label: 'For authors', items: ['guides/creating-prompts', 'guides/format-reference', 'guides/arguments', 'guides/using-skills', 'guides/using-mcp', 'guides/packaging', 'guides/examples', 'guides/example-create-website', 'guides/evaluating-prompts', 'guides/troubleshooting'] },
+      { label: 'For implementers', items: ['guides/client-integration', 'guides/conformance', 'guides/security', 'guides/design-decisions'] },
+      { label: 'Reference', items: ['reference/specification', 'guides/versioning', 'guides/changes', 'guides/review', 'guides/governance'] }
     ]
   })]
 });

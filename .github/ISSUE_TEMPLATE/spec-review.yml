@@ -1,0 +1,38 @@
+name: Specification review
+description: Report an ambiguity, compatibility concern, or conformance discrepancy.
+title: "[Review]: "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic, non-sensitive inputs. This is a public repository.
+  - type: input
+    id: revision
+    attributes:
+      label: Specification revision or source hash
+      description: Identify the draft revision and any implementation or environment involved.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal input or relevant specification text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior or alternative interpretation
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Compatibility impact and suggested clarification
+    validations:
+      required: false

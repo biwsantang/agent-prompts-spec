@@ -17,6 +17,15 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 
 **Draft 0.1.0** · Independent of any vendor, registry, or marketplace.
 
+Agent Prompts defines a reusable task request. A client can validate and prepare it; the client and agent remain responsible for capability availability, authorization, and execution.
+
+<CardGrid>
+  <Card title="Author a prompt" icon="document">[Create, validate, and render your first package](./guides/quickstart/).</Card>
+  <Card title="Implement a client" icon="puzzle">[Follow the processing sequence and run the demo](./guides/client-integration/).</Card>
+  <Card title="Review the draft" icon="open-book">[Review the contract, evidence, and open questions](./guides/review/).</Card>
+  <Card title="See what works" icon="document">[Check current implementation evidence and limits](./guides/compatibility/).</Card>
+</CardGrid>
+
 ## One file is enough
 
 ```markdown
@@ -36,8 +45,14 @@ Explain the requested concept in plain language.
 
 ## How the pieces fit
 
+```text
+author → validate → supply arguments → render → resolve capabilities → client policy → agent
+```
+
+The demo prepares the request and reports resolution; it does not run an agent. [Follow the complete workflow](./guides/how-it-works/).
+
 Agent Prompts describes a task; [Agent Skills](https://agentskills.io/) provides reusable agent instructions; [Agent Plugins](https://agent-plugins.org/) packages capabilities; and [MCP](https://modelcontextprotocol.io/) connects clients to external capabilities. These are independent projects. References do not guarantee that a capability is installed or available.
 
 [Explore the examples](./guides/examples/), read the [external review guide](./guides/review/), or [discuss the draft on GitHub](https://github.com/biwsantang/agent-prompts-spec/issues).
 
-[Machine-readable documentation](./llms.txt) · [Versioned draft schema](./schemas/0.1/prompt.schema.json)
+[Machine-readable documentation](./llms.txt) · [Draft schema](./schemas/0.1/prompt.schema.json) · [Source revision and specification hash](./specification-source.json)

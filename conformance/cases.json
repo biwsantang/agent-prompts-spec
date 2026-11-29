@@ -985,6 +985,63 @@
       "expect": {
         "status": "valid"
       }
+    },
+    {
+      "id": "anchor-thai-marks",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#สวัสดี)\n",
+      "files": {
+        "examples/guide.md": "# สวัสดี\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-thai-old-stripped",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#สวสด)\n",
+      "files": {
+        "examples/guide.md": "# สวัสดี\n"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "markdown-anchor"
+      }
+    },
+    {
+      "id": "anchor-thai-multiple-marks",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#การตั้งค่า)\n",
+      "files": {
+        "examples/guide.md": "# การตั้งค่า\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-decomposed-accent",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#cafe%CC%81)\n",
+      "files": {
+        "examples/guide.md": "# café\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "anchor-decomposed-not-normalized",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\n[go](examples/guide.md#caf%C3%A9)\n",
+      "files": {
+        "examples/guide.md": "# café\n"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "markdown-anchor"
+      }
     }
   ],
   "rendering": [
