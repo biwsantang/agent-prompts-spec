@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import GithubSlugger from 'github-slugger';
 import { validate, render } from '../scripts/validate.mjs';
 
 function fixture(content, run) {
@@ -13,6 +14,13 @@ function fixture(content, run) {
 }
 const doc = (header, body = 'Do the task.') => `---\n${header}\n---\n\n${body}\n`;
 const good = 'name: test-prompt\ndescription: A useful test prompt.';
+
+test('Thai and decomposed Unicode heading links match GitHub-style identifiers', () => {
+  for (const heading of ['สวัสดี', 'การตั้งค่า', 'cafe\u0301']) {
+    const slug = new GithubSlugger().slug(heading);
+    fixture(doc(good, `# ${heading}\n\n[heading](#${encodeURIComponent(slug)})`), dir => assert.deepEqual(validate(dir).errors, []));
+  }
+});
 
 test('minimal prompt and unresolved external capabilities are valid', () => fixture(doc(`${good}\nskills: [remote:missing]\nmcp: [missing-server]`, 'Use remote:missing and missing-server when available.'), dir => assert.deepEqual(validate(dir).errors, [])));
 test('rejects invalid documents for the expected reason', async t => {

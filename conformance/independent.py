@@ -150,7 +150,7 @@ def validate(root):
                 continue
             children = tokens[index + 1].children or []
             label = visible_text(children)
-            base = ''.join(c for c in label.lower() if unicodedata.category(c)[0] in ('L', 'N') or c in '_ -').replace(' ', '-')
+            base = ''.join(c for c in label.lower() if unicodedata.category(c)[0] in ('L', 'M', 'N') or c in '_ -').replace(' ', '-')
             name = base
             suffix = 0
             while name in used:

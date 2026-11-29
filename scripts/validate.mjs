@@ -97,7 +97,7 @@ export function validate(directory) {
       if (tokens[i].type !== 'heading_open') continue;
       const children = tokens[i + 1]?.children ?? [];
       const label = visibleText(children);
-      const base = label.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replace(/ /g, '-');
+      const base = label.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replace(/ /g, '-');
       let id = base; let suffix = 0;
       while (used.has(id)) id = `${base}-${++suffix}`;
       used.add(id);

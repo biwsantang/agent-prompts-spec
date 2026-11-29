@@ -26,10 +26,14 @@ assert.equal(exportedSpec, fs.readFileSync('SPECIFICATION.md', 'utf8'));
 const record = await (await fetch(new URL('specification-source.json', baseUrl))).json();
 assert.equal(record.formatVersion, '0.1');
 assert.equal(record.status, 'draft');
+assert.ok(record.sourceRevision === null || /^[a-f0-9]{40}$/.test(record.sourceRevision));
+assert.ok(record.sourceDirty === null || typeof record.sourceDirty === 'boolean');
 assert.equal(record.sha256, crypto.createHash('sha256').update(fs.readFileSync('SPECIFICATION.md')).digest('hex'));
 const llms = await (await fetch(new URL('llms.txt', baseUrl))).text();
 const markdownUrls = [...llms.matchAll(/\]\((https?:\/\/[^)]+\/markdown\/[^)]+\.md)\)/g)].map(match => new URL(match[1]));
-const slugs = fs.readdirSync('docs').filter(name => name.endsWith('.md')).map(name => name.slice(0, -3)).sort();
+const sourceSlugs = fs.readdirSync('docs').filter(name => name.endsWith('.md')).map(name => name.slice(0, -3));
+const examples = fs.readdirSync('examples', { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+const slugs = [...new Set([...sourceSlugs, ...examples.map(name => `example-${name}`)])].sort();
 assert.deepEqual(markdownUrls.map(url => url.pathname.split('/').pop().slice(0, -3)).sort(), [...slugs, 'specification'].sort());
 const markdownParser = new MarkdownIt();
 for (const url of markdownUrls) {
@@ -39,10 +43,10 @@ for (const url of markdownUrls) {
   const content = await response.text();
   if (!response.ok || !content.startsWith('# ')) throw new Error(`Invalid Markdown export: ${local}`);
   const slug = url.pathname.split('/').pop().slice(0, -3);
-  if (slug !== 'specification') {
+  if (slug !== 'specification' && sourceSlugs.includes(slug)) {
     const prefix = baseUrl.pathname.replace(/\/$/, '');
     const source = fs.readFileSync(`docs/${slug}.md`, 'utf8').replaceAll('](../conformance/cases.json)', `](${prefix}/conformance/0.1/cases.json)`).replaceAll('](../schemas/prompt.schema.json)', `](${prefix}/schemas/0.1/prompt.schema.json)`);
-    if (slug === 'examples') assert.ok(content.startsWith(source), 'example gallery must start with source documentation');
+    if (['examples', 'example-create-website', 'changes'].includes(slug)) assert.ok(content.startsWith(source), 'generated page must start with source documentation');
     else assert.equal(content, source, `stale Markdown export: ${slug}`);
   }
   const tokens = markdownParser.parse(content, {});
@@ -58,9 +62,21 @@ for (const url of markdownUrls) {
     if (!linked.ok) throw new Error(`Broken Markdown link ${target}: HTTP ${linked.status}`);
   }
 }
-const examples = fs.readdirSync('examples', { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
 const galleryExport = await (await fetch(new URL('markdown/examples.md', baseUrl))).text();
-for (const name of examples) assert.ok(galleryExport.includes(fs.readFileSync(`examples/${name}/PROMPT.md`, 'utf8').trimEnd()), `missing source example ${name}`);
+for (const name of examples) {
+  assert.ok(galleryExport.includes(`example-${name}.md`), `missing gallery link ${name}`);
+  const page = await (await fetch(new URL(`markdown/example-${name}.md`, baseUrl))).text();
+  assert.ok(page.includes(fs.readFileSync(`examples/${name}/PROMPT.md`, 'utf8').trimEnd()), `missing source example ${name}`);
+  const evaluation = `examples/${name}/evals/evals.json`;
+  if (fs.existsSync(evaluation)) assert.ok(page.includes(fs.readFileSync(evaluation, 'utf8').trimEnd()), `missing evaluation plan ${name}`);
+}
+const detail = await (await fetch(new URL('markdown/example-create-website.md', baseUrl))).text();
+for (const file of ['PROMPT.md', 'evals/evals.json', 'evals/files/library-brief.md']) assert.ok(detail.includes(fs.readFileSync(`examples/create-website/${file}`, 'utf8').trimEnd()), `missing example material ${file}`);
+const illustration = await fetch(new URL('showcase/create-website/library-layout.svg', baseUrl));
+assert.equal(await illustration.text(), fs.readFileSync('examples/create-website/assets/library-layout.svg', 'utf8'));
+const changes = await (await fetch(new URL('markdown/changes.md', baseUrl))).text();
+assert.ok(changes.includes(record.sha256));
+if (record.sourceRevision) assert.ok(changes.includes(record.sourceRevision));
 console.log(`PASS ${markdownUrls.length} Markdown exports and ${examples.length} source examples`);
 
 const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
