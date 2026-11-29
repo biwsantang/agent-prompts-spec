@@ -92,9 +92,10 @@ export function render(data, body, values = {}) {
   const version = data.metadata?.['agent-prompts-version'];
   if (version !== undefined && (typeof version !== 'string' || !/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version))) throw new Error('invalid-version');
   if (version !== undefined && version !== '0.1') throw new Error('unsupported-version');
+  if (Object.hasOwn(data, 'compatibility') || (data.arguments ?? []).some(arg => Object.hasOwn(arg, 'required'))) throw new Error('invalid-package');
   const args = new Map((data.arguments ?? []).map(arg => [arg.name, arg]));
   for (const found of body.matchAll(placeholder)) if (!args.has(found[1])) throw new Error(`undeclared-argument: ${found[1]}`);
-  for (const arg of args.values()) if (arg.required && !Object.hasOwn(values, arg.name)) throw new Error(`missing required argument: ${arg.name}`);
+  for (const arg of args.values()) if (!Object.hasOwn(values, arg.name)) throw new Error(`missing required argument: ${arg.name}`);
   for (const [name, value] of Object.entries(values)) if (!args.has(name) || typeof value !== 'string') throw new Error(`invalid argument value: ${name}`);
   return body.replace(/(\\?)\{\{([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\}\}/g, (_, escape, name) => escape ? `{{${name}}}` : (Object.hasOwn(values, name) ? values[name] : ''));
 }

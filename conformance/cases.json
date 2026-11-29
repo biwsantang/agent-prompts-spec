@@ -147,7 +147,7 @@
     {
       "id": "declared-argument",
       "package": "test-prompt",
-      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\narguments:\n  - {name: task, description: Task, required: true}\n---\n\nDo {{task}}.\n",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\narguments:\n  - {name: task, description: Task}\n---\n\nDo {{task}}.\n",
       "expect": {
         "status": "valid"
       }
@@ -470,6 +470,33 @@
       "expect": {
         "status": "valid"
       }
+    },
+    {
+      "id": "removed-compatibility",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\ncompatibility: Requires a workspace.\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "removed-required-true",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\narguments:\n  - {name: task, description: Task, required: true}\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "removed-required-false",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\narguments:\n  - {name: task, description: Task, required: false}\n---\n\nDo the task.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
     }
   ],
   "rendering": [
@@ -477,27 +504,26 @@
       "id": "single-pass",
       "arguments": [
         {
-          "name": "required",
-          "required": true
+          "name": "first"
         },
         {
-          "name": "optional"
+          "name": "second"
         }
       ],
-      "body": "{{required}} {{optional}} \\{{required}}",
+      "body": "{{first}} {{second}} \\{{first}}",
       "values": {
-        "required": "{{optional}}"
+        "first": "{{second}}",
+        "second": "value"
       },
       "expect": {
-        "output": "{{optional}}  {{required}}"
+        "output": "{{second}} value {{first}}"
       }
     },
     {
       "id": "missing-required",
       "arguments": [
         {
-          "name": "goal",
-          "required": true
+          "name": "goal"
         }
       ],
       "body": "{{goal}}",
@@ -563,6 +589,78 @@
       "values": {},
       "expect": {
         "error": "invalid-version"
+      }
+    },
+    {
+      "id": "missing-unreferenced-argument",
+      "arguments": [
+        {
+          "name": "unused"
+        }
+      ],
+      "body": "Hello",
+      "values": {},
+      "expect": {
+        "error": "missing-required"
+      }
+    },
+    {
+      "id": "empty-supplied-argument",
+      "arguments": [
+        {
+          "name": "goal"
+        }
+      ],
+      "body": "Value: {{goal}}",
+      "values": {
+        "goal": ""
+      },
+      "expect": {
+        "output": "Value: "
+      }
+    },
+    {
+      "id": "removed-required-flag",
+      "arguments": [
+        {
+          "name": "goal",
+          "required": false
+        }
+      ],
+      "body": "{{goal}}",
+      "values": {
+        "goal": "x"
+      },
+      "expect": {
+        "error": "invalid-package"
+      }
+    },
+    {
+      "id": "removed-required-true-flag",
+      "arguments": [
+        {
+          "name": "goal",
+          "required": true
+        }
+      ],
+      "body": "{{goal}}",
+      "values": {
+        "goal": "x"
+      },
+      "expect": {
+        "error": "invalid-package"
+      }
+    },
+    {
+      "id": "removed-compatibility-field",
+      "extra": {
+        "compatibility": "Workspace"
+      },
+      "arguments": [],
+      "body": "Hello",
+      "values": {},
+      "expect": {
+        "error": "invalid-package"
       }
     }
   ],

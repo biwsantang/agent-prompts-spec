@@ -25,12 +25,6 @@
       "minLength": 1,
       "pattern": "\\S"
     },
-    "compatibility": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 500,
-      "pattern": "\\S"
-    },
     "metadata": {
       "type": "object",
       "additionalProperties": {
@@ -62,9 +56,6 @@
             "type": "string",
             "minLength": 1,
             "pattern": "\\S"
-          },
-          "required": {
-            "type": "boolean"
           }
         }
       }

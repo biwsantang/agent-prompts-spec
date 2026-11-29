@@ -8,7 +8,7 @@ This guide describes one way to implement the contract. Discovery locations and 
 2. Safely parse the UTF-8 YAML 1.2 core frontmatter. Reject duplicate keys, unresolved aliases/tags, non-string mapping keys, and invalid envelopes; do not execute content.
 3. Read `metadata.agent-prompts-version`. Omission means `0.1`; reject malformed values, and report a well-formed unsupported version **before** applying a 0.1-specific schema.
 4. Apply the selected version's schema and package rules, including parent directory/name, body, arguments, visible capability mentions, and local links. The literal-name check cannot establish whether an instruction is meaningful; that needs separate review. Preserve unrecognized string metadata as data.
-5. Validate supplied argument names and string values; require required arguments and render once. Never execute substituted text as code.
+5. Validate supplied argument names and string values; require every declared argument and render once. Never execute substituted text as code.
 6. Resolve non-local skills and MCP references against the client's configured inventory. Report missing and ambiguous matches separately from structural validation. A client decides whether to continue, stop, or ask the user.
 7. Apply user authorization and client security controls before any actual tool action. Parsing, declaring, or resolving a reference never grants permission or triggers installation.
 
@@ -50,7 +50,7 @@ If frontmatter declares `metadata.agent-prompts-version: "0.2"`, a 0.1-only clie
 | --- | --- | --- |
 | `validate <package>` | Success message after structural validation. | Exit 1 for invalid or unsupported packages; a version error identifies `unsupported`. |
 | `read <package>` | Parsed frontmatter as JSON; omitted version metadata remains omitted. | Exit 1 if the package is not valid. |
-| `render <package> [--args values.json]` | Rendered Markdown on stdout. | Exit 1 for missing, unknown, or non-string arguments or an invalid package. |
+| `render <package> [--args values.json]` | Rendered Markdown on stdout. | Exit 1 for missing declared arguments, unknown arguments, or non-string values or an invalid package. |
 | `resolve <package> --inventory inventory.json` | JSON references and statuses; package-local skills report `local`. | Exit 1 for malformed inventory, missing or ambiguous references, or an invalid package. |
 
 Use `node scripts/agent-prompts.mjs` before each command. Missing or invalid command-line syntax exits 2; input-file and JSON errors exit 1. Output and diagnostics do not assert that a capability is running or that a subsequent action is authorized.

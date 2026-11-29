@@ -13,7 +13,6 @@ description: Explain a topic using an intuitive example.
 arguments:
   - name: topic
     description: The concept to explain.
-    required: true
 ---
 
 Explain {{topic}} in plain language. Start with an intuitive example.

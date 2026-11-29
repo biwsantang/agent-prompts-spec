@@ -6,7 +6,6 @@ metadata:
 arguments:
   - name: goal
     description: The requested goal.
-    required: true
 skills:
   - designkit:design
   - engkit:implement

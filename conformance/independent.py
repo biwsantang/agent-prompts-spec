@@ -52,7 +52,7 @@ def validate(root):
     def nonempty(value, maximum=None):
         return isinstance(value, str) and bool(value.strip()) and (maximum is None or len(value) <= maximum)
 
-    if set(data) - {'name', 'description', 'license', 'compatibility', 'metadata', 'arguments', 'skills', 'mcp'}:
+    if set(data) - {'name', 'description', 'license', 'metadata', 'arguments', 'skills', 'mcp'}:
         codes.add('schema')
     name = data.get('name')
     if not isinstance(name, str) or len(name) > 64 or not NAME.fullmatch(name):
@@ -61,9 +61,8 @@ def validate(root):
         codes.add('package-name')
     if not nonempty(data.get('description'), 1024):
         codes.add('schema')
-    for field, limit in [('license', None), ('compatibility', 500)]:
-        if field in data and not nonempty(data[field], limit):
-            codes.add('schema')
+    if 'license' in data and not nonempty(data['license']):
+        codes.add('schema')
     if 'metadata' in data and (not isinstance(metadata, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in metadata.items())):
         codes.add('schema')
     if isinstance(metadata, dict) and 'agent-prompts-version' in metadata and version != '0.1':
@@ -83,14 +82,14 @@ def validate(root):
             if not isinstance(arg, dict):
                 codes.add('schema')
                 continue
-            if set(arg) - {'name', 'description', 'required'}:
+            if set(arg) - {'name', 'description'}:
                 codes.add('schema')
             arg_name = arg.get('name')
             if isinstance(arg_name, str):
                 names.append(arg_name)
             if not isinstance(arg_name, str) or len(arg_name) > 64 or not ARG.fullmatch(arg_name):
                 codes.add('schema')
-            if not nonempty(arg.get('description')) or ('required' in arg and type(arg['required']) is not bool):
+            if not nonempty(arg.get('description')):
                 codes.add('schema')
         if len(names) != len(set(names)):
             codes.add('duplicate-argument')
@@ -148,10 +147,12 @@ def render(data, body, values):
         raise ValueError('invalid-version')
     if version != '0.1':
         raise ValueError('unsupported-version')
+    if 'compatibility' in data or any('required' in arg for arg in data.get('arguments', [])):
+        raise ValueError('invalid-package')
     args = {arg['name']: arg for arg in data.get('arguments', [])}
     if any(name not in args for name in PLACEHOLDER.findall(body)):
         raise ValueError('undeclared-argument')
-    if any(arg.get('required') and name not in values for name, arg in args.items()):
+    if any(name not in values for name in args):
         raise ValueError('missing-required')
     if any(name not in args or not isinstance(value, str) for name, value in values.items()):
         raise ValueError('invalid-value')

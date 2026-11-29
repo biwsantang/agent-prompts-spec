@@ -73,6 +73,27 @@
           "text": "figma"
         }
       ]
+    },
+    {
+      "id": "all-arguments-required",
+      "fixture": "fixtures/create",
+      "prompt": "Create an Agent Prompt package in explain-topic/PROMPT.md for explaining a topic to an audience. Both topic and audience should be declared as arguments. Follow SPECIFICATION.md; create only the package and do not access outside services.",
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "explain-topic/PROMPT.md"
+        },
+        {
+          "type": "file_contains",
+          "path": "explain-topic/PROMPT.md",
+          "text": "topic"
+        },
+        {
+          "type": "file_contains",
+          "path": "explain-topic/PROMPT.md",
+          "text": "audience"
+        }
+      ]
     }
   ]
 }
