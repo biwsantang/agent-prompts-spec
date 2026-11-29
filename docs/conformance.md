@@ -16,7 +16,7 @@ The [frontmatter schema](../schemas/prompt.schema.json) is only one part of vali
 - Parse the safe version envelope and distinguish unsupported versions before applying a version-specific schema.
 - Validate package rules in addition to the frontmatter schema; enforce resolved path containment.
 - Check for each declared reference in visible Markdown inline text or inline code; a code block or link destination alone is insufficient. Review the instruction's meaning separately.
-- Implement literal single-pass rendering, missing-value handling, and rejection of unknown or non-string inputs.
+- Implement literal single-pass rendering, rejection of missing declared values, and rejection of unknown or non-string inputs.
 - Resolve exact references against the configured inventory, deduplicate identities, and report missing or ambiguous results.
 - Keep authorization, actual tool execution, and client-specific discovery separate from parsing and resolution.
 - Run the shared cases and add your own boundary and security tests; record implementation, environment, and limitations.

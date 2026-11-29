@@ -12,7 +12,7 @@ function setup(fn) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'prompt-cli-'));
   try {
     const dir = path.join(temp, 'sample'); fs.mkdirSync(dir);
-    fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: sample\ndescription: Explain a topic.\narguments:\n  - {name: topic, description: The topic, required: true}\nskills: [example:explain]\n---\n\nUse `example:explain` to explain {{topic}}.\n');
+    fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: sample\ndescription: Explain a topic.\narguments:\n  - {name: topic, description: The topic}\nskills: [example:explain]\n---\n\nUse `example:explain` to explain {{topic}}.\n');
     const args = path.join(temp, 'values.json'); fs.writeFileSync(args, JSON.stringify({ topic: 'queues' }));
     const inv = path.join(temp, 'inventory.json'); fs.writeFileSync(inv, JSON.stringify([{ kind: 'skill', reference: 'example:explain', identity: 'example-v1' }]));
     fn({ temp, dir, args, inv });
@@ -67,4 +67,19 @@ test('CLI rejects declarations named only in frontmatter or fenced examples', ()
   assert.equal(invalid.status, 1); assert.match(invalid.stderr, /example:design/); assert.match(invalid.stderr, /figma/);
   fs.appendFileSync(file, '\nInvoke `example:design` for the layout. Use `figma` for the selected design when available.\n');
   assert.equal(run(cli, 'validate', dir).status, 0);
+}));
+
+test('CLI rejects removed fields and requires all declared arguments', () => setup(({ temp, dir }) => {
+  const file = path.join(dir, 'PROMPT.md');
+  const body = '---\nname: sample\ndescription: Explain a topic.\narguments:\n  - {name: topic, description: Topic}\n  - {name: audience, description: Audience}\n---\n\nExplain {{topic}}.\n';
+  fs.writeFileSync(file, body);
+  const values = path.join(temp, 'incomplete.json'); fs.writeFileSync(values, JSON.stringify({topic: 'queues'}));
+  const missing = run(cli, 'render', dir, '--args', values);
+  assert.equal(missing.status, 1); assert.match(missing.stderr, /missing required argument: audience/);
+  fs.writeFileSync(values, JSON.stringify({topic: 'queues', audience: ''}));
+  assert.equal(run(cli, 'render', dir, '--args', values).status, 0);
+  fs.writeFileSync(file, body.replace('description: Explain a topic.\n', 'description: Explain a topic.\ncompatibility: Workspace\n'));
+  assert.equal(run(cli, 'validate', dir).status, 1);
+  fs.writeFileSync(file, body.replace('description: Topic}', 'description: Topic, required: false}'));
+  assert.equal(run(cli, 'validate', dir).status, 1);
 }));

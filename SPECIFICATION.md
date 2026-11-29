@@ -30,9 +30,8 @@ The file MUST start with a `---` line, a YAML 1.2 core-schema mapping, and a clo
 | `name` | Required string, 1–64 lowercase ASCII letters, digits, and single hyphens; no leading or trailing hyphen; MUST match the package directory name. |
 | `description` | Required nonempty string up to 1024 characters; describes the task and when it is useful. |
 | `license` | Optional nonempty string identifying a license or bundled license file. It does not grant permissions by itself. |
-| `compatibility` | Optional nonempty string up to 500 characters describing environmental needs. |
 | `metadata` | Optional mapping of string keys to string values; includes the reserved `agent-prompts-version` key. Values are untrusted data, not instructions or executable content. |
-| `arguments` | Optional list of objects with required `name` and `description`, and optional Boolean `required` (default false). Names start with a lowercase ASCII letter, then use lowercase ASCII letters, digits, or single hyphens; they MUST NOT end with a hyphen and have a maximum of 64 characters. Names MUST be unique, descriptions nonempty, and additional object fields are forbidden. |
+| `arguments` | Optional list of objects with required `name` and `description`. Every declared argument is required at rendering; there is no `required` flag. Names start with a lowercase ASCII letter, then use lowercase ASCII letters, digits, or single hyphens; they MUST NOT end with a hyphen and have a maximum of 64 characters. Names MUST be unique, descriptions nonempty, and additional object fields are forbidden. |
 | `skills`, `mcp` | Optional lists of unique nonempty strings identifying capabilities; see section 6. |
 
 Unknown top-level fields MUST be rejected in format 0.1. Extension data belongs in `metadata`; unrecognized metadata keys MUST be preserved as data and MUST NOT alter core behavior.
@@ -49,7 +48,7 @@ Every published version defines its own schema and suite. A future version that 
 
 A recognized `{{name}}` in the Markdown body denotes a declared argument; every recognized placeholder MUST have a declaration. Names use the argument rule in section 3. Substitution MUST be literal and single-pass: inserted text is not interpreted again as a template. A backslash immediately before a recognized placeholder escapes it; remove that backslash during rendering and leave the placeholder literal. Other braces are ordinary text.
 
-Required arguments MUST be supplied as strings before rendering. A missing optional argument renders as the empty string. Supplied values MUST be strings and MUST name declared arguments; clients MUST reject unknown names and non-string values. Clients MUST NOT silently execute substituted text as code. Substitution is not a trust boundary: the agent still sees the resulting text.
+Every declared argument MUST be supplied as a string before rendering, even if it is not used in the body. An explicitly supplied empty string is a string and is permitted. Supplied values MUST be strings and MUST name declared arguments; clients MUST reject unknown names and non-string values. Clients MUST NOT silently execute substituted text as code. Substitution is not a trust boundary: the agent still sees the resulting text.
 
 ## 6. Skill and MCP reference resolution
 

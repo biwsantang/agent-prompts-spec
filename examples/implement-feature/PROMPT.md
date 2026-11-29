@@ -4,7 +4,6 @@ description: Implement and verify a scoped feature.
 arguments:
   - name: feature
     description: The requested feature.
-    required: true
 skills:
   - engkit:implement
   - ./skills/checks

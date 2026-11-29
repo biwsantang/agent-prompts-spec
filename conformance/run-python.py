@@ -51,7 +51,7 @@ def validation(case):
 
 def rendering(case):
     try:
-        actual = render({'arguments': case['arguments'], 'metadata': case.get('metadata', {})}, case['body'], case['values'])
+        actual = render({'arguments': case['arguments'], 'metadata': case.get('metadata', {}), **case.get('extra', {})}, case['body'], case['values'])
     except ValueError as exc:
         assert case['expect'].get('error') == str(exc), str(exc)
     else:

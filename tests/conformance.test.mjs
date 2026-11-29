@@ -28,14 +28,14 @@ test('rejects invalid documents for the expected reason', async t => {
   ];
   for (const [name, header, expected] of cases) await t.test(name, () => fixture(doc(header), dir => assert.ok(validate(dir).errors.some(e => e.includes(expected)), validate(dir).errors.join('; '))));
 });
-test('detects undeclared placeholders but permits escaped and optional arguments', () => fixture(doc(`${good}\narguments:\n  - {name: optional, description: Optional}`, '{{unknown}} \\{{literal}} {{optional}}'), dir => {
+test('detects undeclared placeholders but permits escaped placeholders', () => fixture(doc(`${good}\narguments:\n  - {name: topic, description: Topic}`, '{{unknown}} \\{{literal}} {{topic}}'), dir => {
   const r = validate(dir); assert.ok(r.errors.includes('undeclared argument: unknown')); assert.equal(r.errors.length, 1);
 }));
 test('rendering is single pass, handles escaped and missing values', () => {
-  const data = { arguments: [{name:'required', required:true}, {name:'optional'}] };
-  assert.throws(() => render(data, '{{required}}', {}), /missing required/);
-  assert.equal(render(data, '{{required}} {{optional}} \\{{required}}', {required:'{{optional}}'}), '{{optional}}  {{required}}');
-  assert.throws(() => render(data, '', {required:4}), /invalid argument value/);
+  const data = { arguments: [{name:'first'}, {name:'second'}] };
+  assert.throws(() => render(data, '{{first}}', {}), /missing required/);
+  assert.equal(render(data, '{{first}} {{second}} \\{{first}}', {first:'{{second}}', second:'value'}), '{{second}} value {{first}}');
+  assert.throws(() => render(data, '', {first:4, second:'value'}), /invalid argument value/);
 });
 test('rejects missing or escaping local references including symlinks', () => fixture(doc(`${good}\nskills: [./outside]`, 'Use ./outside. [file](../secret.txt)'), (dir, temp) => {
   fs.writeFileSync(path.join(temp, 'secret.txt'), 'secret'); fs.symlinkSync(temp, path.join(dir, 'outside'));
@@ -54,8 +54,9 @@ test('rejects non UTF-8 input', () => fixture(doc(good), dir => {
   assert.ok(validate(dir).errors.length);
 }));
 
-test('optional argument values do not leak inherited object properties', () => {
-  assert.equal(render({arguments: [{name: 'constructor'}]}, '{{constructor}}'), '');
+test('inherited properties do not satisfy required arguments', () => {
+  assert.throws(() => render({arguments: [{name: 'constructor'}]}, '{{constructor}}'), /missing required/);
+  assert.equal(render({arguments: [{name: 'constructor'}]}, '{{constructor}}', {constructor: 'safe'}), 'safe');
 });
 
 test('rejects a PROMPT.md symlink that escapes its package', () => fixture(doc(good), (dir, temp) => {

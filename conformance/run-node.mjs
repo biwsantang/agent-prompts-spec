@@ -28,9 +28,9 @@ for (const item of suite.validation) check(`validation/${item.id}`, () => {
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 });
 for (const item of suite.rendering) check(`rendering/${item.id}`, () => {
-  const data = { arguments: item.arguments, metadata: item.metadata };
+  const data = { arguments: item.arguments, metadata: item.metadata, ...(item.extra ?? {}) };
   if (item.expect.error) {
-    const patterns = { 'unsupported-version': /unsupported-version/, 'missing-required': /missing required argument/, 'invalid-value': /invalid argument value/, 'undeclared-argument': /undeclared-argument/, 'invalid-version': /invalid-version/ };
+    const patterns = { 'unsupported-version': /unsupported-version/, 'missing-required': /missing required argument/, 'invalid-value': /invalid argument value/, 'undeclared-argument': /undeclared-argument/, 'invalid-version': /invalid-version/, 'invalid-package': /invalid-package/ };
     assert.throws(() => render(data, item.body, item.values), patterns[item.expect.error]);
   } else assert.equal(render(data, item.body, item.values), item.expect.output);
 });

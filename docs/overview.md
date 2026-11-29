@@ -1,6 +1,6 @@
 # Overview
 
-Agent Prompts is a draft format for a reusable task request. A package can be one human-readable `PROMPT.md`, with optional arguments, capability references, and supporting files. A user or compatible client can validate the package, substitute supplied values, and use the rendered text in an agent conversation.
+Agent Prompts is a draft format for a reusable task request. A package can be one human-readable `PROMPT.md`, with an optional list of required arguments, capability references, and supporting files. A user or compatible client can validate the package, substitute supplied values, and use the rendered text in an agent conversation.
 
 ## Why a prompt package?
 

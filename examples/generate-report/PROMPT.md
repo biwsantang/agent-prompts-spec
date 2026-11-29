@@ -4,7 +4,6 @@ description: Create a report from supplied evidence.
 arguments:
   - name: audience
     description: The requested audience.
-    required: true
 ---
 
 # Task
