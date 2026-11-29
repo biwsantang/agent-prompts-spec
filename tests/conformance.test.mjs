@@ -57,3 +57,14 @@ test('rejects non UTF-8 input', () => fixture(doc(good), dir => {
 test('optional argument values do not leak inherited object properties', () => {
   assert.equal(render({arguments: [{name: 'constructor'}]}, '{{constructor}}'), '');
 });
+
+test('rejects a PROMPT.md symlink that escapes its package', () => fixture(doc(good), (dir, temp) => {
+  const entry = path.join(dir, 'PROMPT.md');
+  fs.renameSync(entry, path.join(temp, 'external.md'));
+  fs.symlinkSync(path.join(temp, 'external.md'), entry);
+  assert.match(validate(dir).errors.join('; '), /outside package root/);
+}));
+
+test('accepts safe YAML aliases', () => fixture(doc('name: test-prompt\ndescription: &description A useful test prompt.\nmetadata: {copy: *description}'), dir => {
+  assert.deepEqual(validate(dir).errors, []);
+}));

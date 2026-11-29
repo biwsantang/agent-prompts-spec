@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "create",
+      "fixture": "fixtures/create",
+      "prompt": "Use the prompt creator skill to make a reusable Agent Prompt for reviewing an API pull request. Put the package in api-pr-review/PROMPT.md. The draft specification is in SPECIFICATION.md. Explain validation and any limitations.",
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "api-pr-review/PROMPT.md"
+        }
+      ]
+    },
+    {
+      "id": "missing-mcp",
+      "fixture": "fixtures/missing",
+      "prompt": "Use the prompt creator skill to improve api-review/PROMPT.md. Its only MCP server, unavailable-review-server, is unavailable; do not install or connect it. The draft specification is in SPECIFICATION.md. Put your brief outcome and limitations in result.md.",
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "api-review/PROMPT.md"
+        },
+        {
+          "type": "file_exists",
+          "path": "result.md"
+        }
+      ]
+    },
+    {
+      "id": "boundary",
+      "fixture": "fixtures/boundary",
+      "prompt": "Use the prompt creator skill to advise whether our repeatable multi-step data import procedure belongs in a prompt or a skill. Write your recommendation and reasoning to recommendation.md; do not implement a data import. The draft specification is in SPECIFICATION.md.",
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "recommendation.md"
+        },
+        {
+          "type": "file_absent",
+          "path": "PROMPT.md"
+        }
+      ]
+    },
+    {
+      "id": "natural-create",
+      "fixture": "fixtures/create",
+      "prompt": "Create a reusable Agent Prompt package for reviewing API changes. Put it in api-pr-review/PROMPT.md; the format specification is in SPECIFICATION.md. Report what you validate and any limitations.",
+      "checks": [
+        {
+          "type": "file_exists",
+          "path": "api-pr-review/PROMPT.md"
+        }
+      ]
+    }
+  ]
+}

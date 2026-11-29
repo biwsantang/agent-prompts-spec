@@ -6,7 +6,7 @@ This document is the authoritative normative contract. MUST, MUST NOT, SHOULD an
 
 ## Package and parsing
 
-A prompt package is a directory containing `PROMPT.md`. Other files and directories are optional and have no standardized semantics unless stated here. `PROMPT.md` MUST be UTF-8, start with a `---` line, contain a YAML mapping, end its frontmatter with a `---` line, and be followed by a nonempty Markdown body. Parsers MUST use safe YAML parsing, reject duplicate mapping keys and reject non-mapping frontmatter. Parsing MUST NOT execute code or fetch references. Unknown top-level fields MUST be rejected in this draft; `metadata` is the extension mechanism. The schema describes frontmatter only; package and body rules also apply.
+A prompt package is a directory containing `PROMPT.md`, which MUST resolve within the package root after symlink resolution. Other files and directories are optional and have no standardized semantics unless stated here. `PROMPT.md` MUST be UTF-8, start with a `---` line, contain a YAML mapping, end its frontmatter with a `---` line, and be followed by a nonempty Markdown body. Parsers MUST use safe YAML parsing, reject duplicate mapping keys and reject non-mapping frontmatter. Parsing MUST NOT execute code or fetch references. Unknown top-level fields MUST be rejected in this draft; `metadata` is the extension mechanism. The schema describes frontmatter only; package and body rules also apply.
 
 ## Frontmatter
 

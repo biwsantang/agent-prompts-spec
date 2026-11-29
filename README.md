@@ -6,11 +6,11 @@ Agent Prompts is a draft, vendor-independent format for sharing user task prompt
 
 - [Specification](SPECIFICATION.md) and [schema](schemas/prompt.schema.json)
 - [Quickstart](docs/quickstart.md), [integration](docs/client-integration.md), and [examples](examples/)
-- [Prompt creator skill](skills/prompt-creator/SKILL.md)
+- [Prompt creator skill](skills/prompt-creator/SKILL.md) and [behavioral evaluation](authoring/evals/prompt-creator/README.md)
 
 ## Development
 
-Requires Node.js 22 or newer. Run `npm ci`, `npm run check`, and `npm run build`. Run `npm run dev` for local documentation. Validate a package with `node scripts/validate.mjs examples/explain-concept`. The validator checks structure and contained local references, not external capabilities or quality. See [contributing](CONTRIBUTING.md). To check the built site, serve it at its configured base path and run `SITE_TEST_URL=<site-url> CHROME_PATH=<chrome-executable> npm run check:site`.
+Requires Node.js 22.12 or newer. Run `npm ci`, `npm run check`, and `npm run build`. Run `npm run dev` for local documentation. Validate a package with `node scripts/validate.mjs examples/explain-concept`. The validator checks structure and contained local references, not external capabilities or quality. See [contributing](CONTRIBUTING.md). To check the built site, serve it at its configured base path and run `SITE_TEST_URL=<site-url> CHROME_PATH=<chrome-executable> npm run check:site`.
 
 ## Status and licensing
 

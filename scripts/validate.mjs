@@ -12,12 +12,17 @@ const placeholder = /(?<!\\)\{\{([a-z][a-z0-9]*(?:-[a-z0-9]+)*)\}\}/g;
 export function validate(directory) {
   const errors = [];
   let text;
-  try { text = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(path.join(directory, 'PROMPT.md'))); }
+  try {
+    const packageRoot = fs.realpathSync(directory);
+    const entry = fs.realpathSync(path.join(packageRoot, 'PROMPT.md'));
+    if (!entry.startsWith(packageRoot + path.sep)) throw new Error('PROMPT.md outside package root');
+    text = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(entry));
+  }
   catch (error) { return { errors: [`PROMPT.md: ${error.message}`] }; }
   const match = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)([\s\S]*)$/.exec(text);
   if (!match) return { errors: ['Invalid YAML frontmatter delimiters'] };
   let data;
-  try { data = YAML.parse(match[1], { uniqueKeys: true, maxAliasCount: 0 }); }
+  try { data = YAML.parse(match[1], { uniqueKeys: true, maxAliasCount: 100 }); }
   catch (error) { return { errors: [`Invalid YAML: ${error.message}`] }; }
   if (!schemaCheck(data)) errors.push(...schemaCheck.errors.map(e => `${e.instancePath || '/'} ${e.message}`));
   if (!data || typeof data !== 'object' || Array.isArray(data)) return { errors };

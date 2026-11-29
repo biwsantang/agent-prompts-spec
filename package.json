@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --test && node scripts/check-examples.mjs && node scripts/check-docs.mjs",
+    "check": "node scripts/check-source.mjs && node --test && node scripts/check-examples.mjs && node scripts/check-docs.mjs",
     "build": "node scripts/prepare-docs.mjs && astro build",
     "dev": "node scripts/prepare-docs.mjs && astro dev",
     "check:site": "node scripts/check-site.mjs"
