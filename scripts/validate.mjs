@@ -75,30 +75,56 @@ export function validate(directory) {
   if (new Set(names).size !== names.length) add('duplicate-argument', 'duplicate argument name');
   for (const found of match[2].matchAll(placeholder)) if (!names.includes(found[1])) add('undeclared-argument', `undeclared argument: ${found[1]}`);
   const root = fs.realpathSync(directory);
-  function checkLocal(relative, expectedSkill = false) {
+  function checkLocal(relative, expectedSkill = false, base = root) {
     try {
-      const candidate = fs.realpathSync(path.resolve(root, decodeURIComponent(relative.split('#')[0])));
+      const candidate = fs.realpathSync(path.resolve(base, decodeURIComponent(relative.split(/[?#]/, 1)[0])));
       if (candidate !== root && !candidate.startsWith(root + path.sep)) throw new Error('outside package root');
       if (expectedSkill) {
         const skillFile = fs.realpathSync(path.join(candidate, 'SKILL.md'));
         if (!skillFile.startsWith(root + path.sep) || !fs.statSync(skillFile).isFile()) throw new Error('SKILL.md outside package root or not a file');
       }
-    } catch (error) { add('local-reference', `unsafe or missing local path ${relative}: ${error.message}`); }
+    } catch (error) { add('local-reference', `unsafe or missing local path ${relative} from ${base}: ${error.message}`); }
   }
   if (Array.isArray(data.skills)) for (const skill of data.skills) if (typeof skill === 'string' && skill.startsWith('./')) checkLocal(skill, true);
-  const tokens = new MarkdownIt({ html: true }).parse(match[2], {});
-  const inlineText = [];
-  for (const token of tokens) {
-    if (token.type !== 'inline') continue;
-    let text = '';
-    for (const child of token.children ?? []) {
-      if (child.type === 'text' || child.type === 'code_inline') text += child.content;
-      else if (child.type === 'softbreak' || child.type === 'hardbreak') text += ' ';
-      const target = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null;
-      if (target && !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) checkLocal(target);
+  const markdown = new MarkdownIt({ html: true });
+  function checkMarkdown(source, base) {
+    const inlineText = [];
+    for (const token of markdown.parse(source, {})) {
+      if (token.type !== 'inline') continue;
+      let text = '';
+      for (const child of token.children ?? []) {
+        if (child.type === 'text' || child.type === 'code_inline') text += child.content;
+        else if (child.type === 'softbreak' || child.type === 'hardbreak') text += ' ';
+        const target = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null;
+        if (target && !/^(?:[a-z][a-z0-9+.-]*:|#|\?|\/\/)/i.test(target)) checkLocal(target, false, base);
+      }
+      inlineText.push(text);
     }
-    inlineText.push(text);
+    return inlineText;
   }
+  const inlineText = checkMarkdown(match[2], root);
+  function checkSupportingMarkdown(directory, ancestors = new Set()) {
+    try {
+      const real = fs.realpathSync(directory);
+      if (real !== root && !real.startsWith(root + path.sep)) throw new Error('outside package root');
+      if (ancestors.has(real)) return;
+      const next = new Set(ancestors).add(real);
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (entry.name === '.git') continue;
+        const child = path.join(directory, entry.name);
+        if (directory === root && entry.name === 'PROMPT.md') continue;
+        if (entry.isDirectory() || (entry.isSymbolicLink() && fs.existsSync(child) && fs.statSync(child).isDirectory())) {
+          checkSupportingMarkdown(child, next);
+        } else if (/\.(?:md|markdown)$/i.test(entry.name)) {
+          const resolved = fs.realpathSync(child);
+          if (resolved !== root && !resolved.startsWith(root + path.sep)) throw new Error(`outside package root: ${child}`);
+          const source = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(resolved));
+          checkMarkdown(source, directory);
+        }
+      }
+    } catch (error) { add('local-reference', `cannot inspect supporting Markdown at ${directory}: ${error.message}`); }
+  }
+  checkSupportingMarkdown(root);
   for (const field of ['skills', 'mcp']) if (Array.isArray(data[field])) for (const reference of data[field]) {
     if (typeof reference !== 'string' || !reference.trim()) continue;
     const escaped = reference.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

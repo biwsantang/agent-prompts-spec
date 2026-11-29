@@ -33,6 +33,19 @@ test('client rejects missing or ambiguous capabilities and missing arguments', (
   fs.writeFileSync(inventory, JSON.stringify([{kind:'skill',reference:'example:explain',identity:'a'},{kind:'skill',reference:'example:explain',identity:'b'}]));
   assert.equal(JSON.parse(run(cli, 'resolve', dir, '--inventory', inventory).stdout).references[0].status, 'ambiguous');
 }));
+test('author fixes a supporting link before the client can prepare the prompt', () => setup(({ dir, args, inv }) => {
+  const examples = path.join(dir, 'examples');
+  const assets = path.join(dir, 'assets');
+  fs.mkdirSync(examples); fs.mkdirSync(assets);
+  fs.writeFileSync(path.join(examples, 'case.md'), '[illustration](../assets/diagram.svg)');
+  const invalid = run(cli, 'validate', dir);
+  assert.equal(invalid.status, 1); assert.match(invalid.stderr, /diagram\.svg/);
+  assert.equal(run(demo, dir, args, inv).status, 1);
+  fs.writeFileSync(path.join(assets, 'diagram.svg'), '<svg/>');
+  assert.equal(run(cli, 'validate', dir).status, 0);
+  const ready = run(demo, dir, args, inv);
+  assert.equal(ready.status, 0, ready.stderr); assert.match(JSON.parse(ready.stdout).rendered, /explain queues/);
+}));
 test('client reports unsupported version before schema errors', () => setup(({ dir }) => {
   fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: wrong\nmetadata:\n  agent-prompts-version: "0.2"\nfuture: value\n---\n\nTask.\n');
   const result = run(cli, 'read', dir); assert.equal(result.status, 1); assert.match(result.stderr, /unsupported/);

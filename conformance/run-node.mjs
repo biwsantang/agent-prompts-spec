@@ -15,6 +15,7 @@ for (const item of suite.validation) check(`validation/${item.id}`, () => {
   try {
     const dir = path.join(temp, item.package); fs.mkdirSync(dir);
     for (const [name, value] of Object.entries(item.files ?? {})) { const file = path.join(dir, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, value); }
+    for (const [name, hex] of Object.entries(item.files_hex ?? {})) { const file = path.join(dir, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(hex, 'hex')); }
     for (const [name, value] of Object.entries(item.outside ?? {})) fs.writeFileSync(path.join(temp, name), value);
     for (const [name, target] of Object.entries(item.symlinks ?? {})) { const file = path.join(dir, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.symlinkSync(path.resolve(dir, target), file); }
     if (item.entry_symlink) { fs.writeFileSync(path.join(temp, 'outside-prompt.md'), item.prompt); fs.symlinkSync(path.join(temp, 'outside-prompt.md'), path.join(dir, 'PROMPT.md')); }

@@ -28,6 +28,10 @@ def validation(case):
             dest = root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(value, encoding='utf-8')
+        for name, value in case.get('files_hex', {}).items():
+            dest = root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(bytes.fromhex(value))
         for name, value in case.get('outside', {}).items():
             (parent / name).write_text(value, encoding='utf-8')
         for name, target in case.get('symlinks', {}).items():
