@@ -7,7 +7,7 @@ This guide describes one way to implement the contract. Discovery locations and 
 1. Discover or accept a package directory. Resolve the entry and local references within that package root.
 2. Safely parse the UTF-8 YAML 1.2 core frontmatter. Reject duplicate keys, unresolved aliases/tags, non-string mapping keys, and invalid envelopes; do not execute content.
 3. Read `metadata.agent-prompts-version`. Omission means `0.1`; reject malformed values, and report a well-formed unsupported version **before** applying a 0.1-specific schema.
-4. Apply the selected version's schema and package rules, including parent directory/name, body, arguments, and local links. Preserve unrecognized string metadata as data.
+4. Apply the selected version's schema and package rules, including parent directory/name, body, arguments, visible capability mentions, and local links. The literal-name check cannot establish whether an instruction is meaningful; that needs separate review. Preserve unrecognized string metadata as data.
 5. Validate supplied argument names and string values; require required arguments and render once. Never execute substituted text as code.
 6. Resolve non-local skills and MCP references against the client's configured inventory. Report missing and ambiguous matches separately from structural validation. A client decides whether to continue, stop, or ask the user.
 7. Apply user authorization and client security controls before any actual tool action. Parsing, declaring, or resolving a reference never grants permission or triggers installation.

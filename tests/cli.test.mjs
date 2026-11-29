@@ -12,7 +12,7 @@ function setup(fn) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'prompt-cli-'));
   try {
     const dir = path.join(temp, 'sample'); fs.mkdirSync(dir);
-    fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: sample\ndescription: Explain a topic.\narguments:\n  - {name: topic, description: The topic, required: true}\nskills: [example:explain]\n---\n\nExplain {{topic}}.\n');
+    fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: sample\ndescription: Explain a topic.\narguments:\n  - {name: topic, description: The topic, required: true}\nskills: [example:explain]\n---\n\nUse `example:explain` to explain {{topic}}.\n');
     const args = path.join(temp, 'values.json'); fs.writeFileSync(args, JSON.stringify({ topic: 'queues' }));
     const inv = path.join(temp, 'inventory.json'); fs.writeFileSync(inv, JSON.stringify([{ kind: 'skill', reference: 'example:explain', identity: 'example-v1' }]));
     fn({ temp, dir, args, inv });
@@ -21,9 +21,9 @@ function setup(fn) {
 test('author creates, validates, reads, renders, and resolves a package', () => setup(({ dir, args, inv }) => {
   assert.equal(run(cli, 'validate', dir).status, 0);
   assert.equal(JSON.parse(run(cli, 'read', dir).stdout).name, 'sample');
-  assert.equal(run(cli, 'render', dir, '--args', args).stdout.trim(), 'Explain queues.');
+  assert.equal(run(cli, 'render', dir, '--args', args).stdout.trim(), 'Use `example:explain` to explain queues.');
   assert.equal(JSON.parse(run(cli, 'resolve', dir, '--inventory', inv).stdout).references[0].identity, 'example-v1');
-  const output = run(demo, dir, args, inv); assert.equal(output.status, 0, output.stderr); assert.match(JSON.parse(output.stdout).rendered, /Explain queues/);
+  const output = run(demo, dir, args, inv); assert.equal(output.status, 0, output.stderr); assert.match(JSON.parse(output.stdout).rendered, /explain queues/);
 }));
 test('client rejects missing or ambiguous capabilities and missing arguments', () => setup(({ temp, dir, args }) => {
   const inventory = path.join(temp, 'inventory.json'); fs.writeFileSync(inventory, '[]');
@@ -59,3 +59,12 @@ test('sample client prepares the multi-capability website example without invoki
     assert.equal(missing.status, 1); assert.match(missing.stderr, /missing/);
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 });
+
+test('CLI rejects declarations named only in frontmatter or fenced examples', () => setup(({ dir }) => {
+  const file = path.join(dir, 'PROMPT.md');
+  fs.writeFileSync(file, '---\nname: sample\ndescription: Review a UI.\nskills: [example:design]\nmcp: [figma]\n---\n\nDesign the UI.\n\n```text\nexample:design figma\n```\n');
+  const invalid = run(cli, 'validate', dir);
+  assert.equal(invalid.status, 1); assert.match(invalid.stderr, /example:design/); assert.match(invalid.stderr, /figma/);
+  fs.appendFileSync(file, '\nInvoke `example:design` for the layout. Use `figma` for the selected design when available.\n');
+  assert.equal(run(cli, 'validate', dir).status, 0);
+}));

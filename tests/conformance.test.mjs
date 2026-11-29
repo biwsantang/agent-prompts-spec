@@ -14,7 +14,7 @@ function fixture(content, run) {
 const doc = (header, body = 'Do the task.') => `---\n${header}\n---\n\n${body}\n`;
 const good = 'name: test-prompt\ndescription: A useful test prompt.';
 
-test('minimal prompt and unresolved external capabilities are valid', () => fixture(doc(`${good}\nskills: [remote:missing]\nmcp: [missing-server]`), dir => assert.deepEqual(validate(dir).errors, [])));
+test('minimal prompt and unresolved external capabilities are valid', () => fixture(doc(`${good}\nskills: [remote:missing]\nmcp: [missing-server]`, 'Use remote:missing and missing-server when available.'), dir => assert.deepEqual(validate(dir).errors, [])));
 test('rejects invalid documents for the expected reason', async t => {
   const cases = [
     ['missing description','name: test-prompt','required property'],
@@ -37,14 +37,14 @@ test('rendering is single pass, handles escaped and missing values', () => {
   assert.equal(render(data, '{{required}} {{optional}} \\{{required}}', {required:'{{optional}}'}), '{{optional}}  {{required}}');
   assert.throws(() => render(data, '', {required:4}), /invalid argument value/);
 });
-test('rejects missing or escaping local references including symlinks', () => fixture(doc(`${good}\nskills: [./outside]`, '[file](../secret.txt)'), (dir, temp) => {
+test('rejects missing or escaping local references including symlinks', () => fixture(doc(`${good}\nskills: [./outside]`, 'Use ./outside. [file](../secret.txt)'), (dir, temp) => {
   fs.writeFileSync(path.join(temp, 'secret.txt'), 'secret'); fs.symlinkSync(temp, path.join(dir, 'outside'));
   const errors = validate(dir).errors; assert.equal(errors.length, 2); assert.ok(errors.every(e => e.includes('outside package root')));
 }));
-test('accepts contained local skill and file reference', () => fixture(doc(`${good}\nskills: [./skill]`, '[details](details.md)'), dir => {
+test('accepts contained local skill and file reference', () => fixture(doc(`${good}\nskills: [./skill]`, 'Use ./skill. [details](details.md)'), dir => {
   fs.mkdirSync(path.join(dir,'skill')); fs.writeFileSync(path.join(dir,'skill','SKILL.md'),'# skill'); fs.writeFileSync(path.join(dir,'details.md'),'details'); assert.deepEqual(validate(dir).errors, []);
 }));
-test('validates reference-style links and skill file symlink escapes', () => fixture(doc(`${good}\nskills: [./skill]`, '[reference][id]\n\n[id]: ../outside.md'), (dir, temp) => {
+test('validates reference-style links and skill file symlink escapes', () => fixture(doc(`${good}\nskills: [./skill]`, 'Use ./skill. [reference][id]\n\n[id]: ../outside.md'), (dir, temp) => {
   fs.writeFileSync(path.join(temp, 'outside.md'), 'secret'); fs.mkdirSync(path.join(dir, 'skill'));
   fs.symlinkSync(path.join(temp, 'outside.md'), path.join(dir, 'skill', 'SKILL.md'));
   assert.equal(validate(dir).errors.length, 2);

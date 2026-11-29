@@ -163,7 +163,7 @@
     {
       "id": "unresolved-names-are-structural",
       "package": "test-prompt",
-      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [plugin:absent]\nmcp: [absent]\n---\n\nDo the task.\n",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [plugin:absent]\nmcp: [absent]\n---\n\nUse `plugin:absent` for the skill and `absent` for the MCP server when available.\n",
       "expect": {
         "status": "valid"
       }
@@ -203,7 +203,7 @@
     {
       "id": "valid-local-skill",
       "package": "test-prompt",
-      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [./skill]\n---\n\nDo the task.\n",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [./skill]\n---\n\nUse `./skill` for the task when available.\n",
       "expect": {
         "status": "valid"
       },
@@ -214,7 +214,7 @@
     {
       "id": "missing-local-skill",
       "package": "test-prompt",
-      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [./skill]\n---\n\nDo the task.\n",
+      "prompt": "---\nname: test-prompt\ndescription: A useful prompt.\nskills: [./skill]\n---\n\nUse `./skill` for the task when available.\n",
       "expect": {
         "status": "invalid",
         "code": "local-reference"
@@ -382,6 +382,93 @@
           "invalid"
         ],
         "codeIfInvalid": "yaml"
+      }
+    },
+    {
+      "id": "named-skill-and-mcp",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nInvoke `designkit:design` for direction and use `playwright` for browser checks.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "missing-skill-instruction",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nUse `playwright` for browser checks.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "missing-capability-mention"
+      }
+    },
+    {
+      "id": "missing-mcp-instruction",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nInvoke `designkit:design` for direction.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "missing-capability-mention"
+      }
+    },
+    {
+      "id": "code-block-only-does-not-count",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nUse the declared capabilities.\n\n```text\ndesignkit:design playwright\n```\n",
+      "expect": {
+        "status": "invalid",
+        "code": "missing-capability-mention"
+      }
+    },
+    {
+      "id": "similar-name-does-not-count",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nUse designkit:designer and playwright-extra.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "missing-capability-mention"
+      }
+    },
+    {
+      "id": "inline-emphasis-and-punctuation",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nInvoke **designkit:design**, then use playwright.\n",
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "reference-in-link-target-does-not-count",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nInvoke [the design skill](https://example.com/designkit:design) and use playwright.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "missing-capability-mention"
+      }
+    },
+    {
+      "id": "unicode-boundary-is-not-a-mention",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [review]\n---\n\nUse pr\u00e9review to check the code.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "missing-capability-mention"
+      }
+    },
+    {
+      "id": "html-attribute-does-not-count",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nUse <span title=\"designkit:design\">the skill</span> and <span title=\"playwright\">the server</span>.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "missing-capability-mention"
+      }
+    },
+    {
+      "id": "visible-text-inside-html-counts",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Capability instructions.\nskills: [designkit:design]\nmcp: [playwright]\n---\n\nInvoke <em>designkit:design</em> and use <em>playwright</em>.\n",
+      "expect": {
+        "status": "valid"
       }
     }
   ],

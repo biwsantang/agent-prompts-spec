@@ -1,6 +1,20 @@
 # Using skills
 
-A prompt may list desired capabilities in `skills`. The client resolves external names against its own configured inventory; the format does not install or invoke them. Structural validity and capability availability are separate results.
+A prompt may list desired capabilities in `skills`. For every listed skill, the body must explicitly name its exact reference and instruct how or when to use it:
+
+```markdown
+---
+name: design-brief
+description: Prepare a design brief.
+skills:
+  - designkit:design
+---
+
+Invoke the `designkit:design` skill to develop the design direction.
+If it is unavailable, report that limitation and use the available evidence.
+```
+
+The reference alone does not install or invoke a skill. The body is the request to use it; the client resolves the name and applies its own invocation and permission rules. Structural validity and capability availability are separate results.
 
 | Reference | Meaning | Expected resolution |
 | --- | --- | --- |
@@ -12,3 +26,5 @@ A prompt may list desired capabilities in `skills`. The client resolves external
 For a non-local reference, repeated inventory rows with the same identity count once. Two distinct matching identities are `ambiguous`; no matching identity is `missing`. Report either result without silently selecting a replacement. Identical names in two different client inventories do not prove identical capability identity.
 
 Inspect an inventory with `node scripts/agent-prompts.mjs resolve <package-dir> --inventory <inventory.json>`. See the client integration guide for a complete inventory and an end-to-end example.
+
+A structural check verifies that the exact identifier occurs in Markdown inline text or inline code; it cannot prove the surrounding words are an actionable instruction. Review the role and fallback as well. A name in a fenced code block or only in a link destination does not count.

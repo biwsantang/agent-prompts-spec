@@ -66,10 +66,24 @@ export function validate(directory) {
     } catch (error) { add('local-reference', `unsafe or missing local path ${relative}: ${error.message}`); }
   }
   if (Array.isArray(data.skills)) for (const skill of data.skills) if (typeof skill === 'string' && skill.startsWith('./')) checkLocal(skill, true);
-  const tokens = new MarkdownIt().parse(match[2], {});
-  for (const token of tokens) for (const child of token.children ?? []) {
-    const target = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null;
-    if (target && !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) checkLocal(target);
+  const tokens = new MarkdownIt({ html: true }).parse(match[2], {});
+  const inlineText = [];
+  for (const token of tokens) {
+    if (token.type !== 'inline') continue;
+    let text = '';
+    for (const child of token.children ?? []) {
+      if (child.type === 'text' || child.type === 'code_inline') text += child.content;
+      else if (child.type === 'softbreak' || child.type === 'hardbreak') text += ' ';
+      const target = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null;
+      if (target && !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) checkLocal(target);
+    }
+    inlineText.push(text);
+  }
+  for (const field of ['skills', 'mcp']) if (Array.isArray(data[field])) for (const reference of data[field]) {
+    if (typeof reference !== 'string' || !reference.trim()) continue;
+    const escaped = reference.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const mention = new RegExp(`(?<![\\p{L}\\p{N}_-])${escaped}(?![\\p{L}\\p{N}_-])`, 'u');
+    if (!inlineText.some(text => mention.test(text))) add('missing-capability-mention', `body does not name ${field} reference: ${reference}`);
   }
   return result(data, match[2]);
 }
@@ -112,5 +126,5 @@ export function resolveCapabilities(data, inventory) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = process.argv[2];
   if (!dir) { console.error('Usage: node scripts/validate.mjs <prompt-directory>'); process.exitCode = 2; }
-  else { const result = validate(dir); if (result.errors.length) { console.error(result.errors.join('\n')); process.exitCode = 1; } else console.log('Valid prompt package (external references not resolved).'); }
+  else { const result = validate(dir); if (result.errors.length) { console.error(result.errors.join('\n')); process.exitCode = 1; } else console.log('Valid prompt package (structural checks only; review capability instructions; external references not resolved).'); }
 }

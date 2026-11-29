@@ -4,4 +4,4 @@ description: Review API changes for correctness.
 mcp:
   - unavailable-review-server
 ---
-Review this API change and state the evidence supporting your findings.
+Use the `unavailable-review-server` MCP server to review the API change when it is available and authorized. If it is unavailable, report that limitation and use the supplied evidence where appropriate.
