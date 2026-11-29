@@ -39,7 +39,7 @@ test('rendering is single pass, handles escaped and missing values', () => {
 });
 test('rejects missing or escaping local references including symlinks', () => fixture(doc(`${good}\nskills: [./outside]`, 'Use ./outside. [file](../secret.txt)'), (dir, temp) => {
   fs.writeFileSync(path.join(temp, 'secret.txt'), 'secret'); fs.symlinkSync(temp, path.join(dir, 'outside'));
-  const errors = validate(dir).errors; assert.equal(errors.length, 2); assert.ok(errors.every(e => e.includes('outside package root')));
+  const errors = validate(dir).errors; assert.ok(errors.some(e => e.includes('./outside'))); assert.ok(errors.some(e => e.includes('../secret.txt'))); assert.ok(errors.every(e => e.includes('outside package root')));
 }));
 test('accepts contained local skill and file reference', () => fixture(doc(`${good}\nskills: [./skill]`, 'Use ./skill. [details](details.md)'), dir => {
   fs.mkdirSync(path.join(dir,'skill')); fs.writeFileSync(path.join(dir,'skill','SKILL.md'),'# skill'); fs.writeFileSync(path.join(dir,'details.md'),'details'); assert.deepEqual(validate(dir).errors, []);
@@ -47,7 +47,7 @@ test('accepts contained local skill and file reference', () => fixture(doc(`${go
 test('validates reference-style links and skill file symlink escapes', () => fixture(doc(`${good}\nskills: [./skill]`, 'Use ./skill. [reference][id]\n\n[id]: ../outside.md'), (dir, temp) => {
   fs.writeFileSync(path.join(temp, 'outside.md'), 'secret'); fs.mkdirSync(path.join(dir, 'skill'));
   fs.symlinkSync(path.join(temp, 'outside.md'), path.join(dir, 'skill', 'SKILL.md'));
-  assert.equal(validate(dir).errors.length, 2);
+  const errors = validate(dir).errors; assert.ok(errors.some(e => e.includes('./skill'))); assert.ok(errors.some(e => e.includes('../outside.md')));
 }));
 test('rejects non UTF-8 input', () => fixture(doc(good), dir => {
   fs.writeFileSync(path.join(dir, 'PROMPT.md'), Buffer.from([0xff]));

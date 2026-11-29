@@ -596,6 +596,231 @@
         "status": "invalid",
         "code": "support-directory"
       }
+    },
+    {
+      "id": "support-relative-valid",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/nested/case.md": "[asset](../../assets/image.svg#section)",
+        "assets/image.svg": "<svg/>"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "support-missing",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/case.md": "[missing](missing.txt)"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "support-escape",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "assets/nested/readme.md": "[escape](../../../outside.md)"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "support-image-missing",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "evals/readme.md": "![diagram](files/missing.svg)"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "support-reference-link",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "references/readme.md": "[detail][item]\n\n[item]: missing.md"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "support-skill-md",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "skills/helper/SKILL.md": "[resource](missing.txt)"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "support-web-anchor",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/case.md": "[web](https://example.com/nope) [anchor](#section)"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "support-symlink-file-escape",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {},
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      },
+      "symlinks": {
+        "examples/case.md": "../outside.md"
+      },
+      "outside": {
+        "outside.md": "secret"
+      }
+    },
+    {
+      "id": "support-symlink-directory-escape",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {},
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      },
+      "symlinks": {
+        "references": ".."
+      }
+    },
+    {
+      "id": "support-symlink-directory-cycle",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "references/readme.md": "[local](readme.md)"
+      },
+      "expect": {
+        "status": "valid"
+      },
+      "symlinks": {
+        "references/cycle": "references"
+      }
+    },
+    {
+      "id": "support-encoded-path",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/case.md": "[asset](../assets/a%20b.txt#fragment)",
+        "assets/a b.txt": "fixture"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "support-markdown-file-symlink",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "references/real.md": "[asset](target.txt)",
+        "references/target.txt": "fixture"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      },
+      "symlinks": {
+        "examples/case.md": "references/real.md"
+      }
+    },
+    {
+      "id": "support-query-fragment",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/case.md": "[asset](../assets/file.txt?view=1#section)",
+        "assets/file.txt": "fixture"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "support-broken-markdown-symlink",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {},
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      },
+      "symlinks": {
+        "examples/case.md": "missing.md"
+      }
+    },
+    {
+      "id": "support-fenced-and-inline-code",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/case.md": "`[not a link](missing.md)`\n\n```md\n[not a link](missing.md)\n```\n"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "support-markdown-extension",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        "examples/case.markdown": "[missing](missing.md)"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
+    },
+    {
+      "id": "git-administration-excluded",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files": {
+        ".git/notes.md": "[missing](missing.md)"
+      },
+      "expect": {
+        "status": "valid"
+      }
+    },
+    {
+      "id": "support-markdown-invalid-utf8",
+      "package": "example",
+      "prompt": "---\nname: example\ndescription: Example prompt.\n---\n\nDo the task.\n",
+      "files_hex": {
+        "examples/bad.md": "ff"
+      },
+      "expect": {
+        "status": "invalid",
+        "code": "local-reference"
+      }
     }
   ],
   "rendering": [

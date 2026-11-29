@@ -121,36 +121,60 @@ def validate(root):
     if any(found not in names for found in PLACEHOLDER.findall(body)):
         codes.add('undeclared-argument')
 
-    def local(reference, skill=False):
+    def local(reference, skill=False, base=None):
         try:
-            target = (root / unquote(reference.split('#')[0])).resolve(strict=True)
+            target = ((base or root) / unquote(re.split(r'[?#]', reference, maxsplit=1)[0], errors='strict')).resolve(strict=True)
             target.relative_to(root)
             if skill:
                 entry_file = (target / 'SKILL.md').resolve(strict=True)
                 entry_file.relative_to(root)
                 if not entry_file.is_file():
                     raise ValueError('not a file')
-        except (OSError, ValueError):
+        except (OSError, ValueError, UnicodeError):
             codes.add('local-reference')
 
     if isinstance(data.get('skills', []), list):
         for skill in data.get('skills', []):
             if isinstance(skill, str) and skill.startswith('./'):
                 local(skill, True)
-    inline_text = []
-    for token in MarkdownIt('commonmark', {'html': True}).enable('table').parse(body):
-        if token.type != 'inline':
-            continue
-        text = ''
-        for child in token.children or []:
-            if child.type in ('text', 'code_inline'):
-                text += child.content
-            elif child.type in ('softbreak', 'hardbreak'):
-                text += ' '
-            link = child.attrGet('href') if child.type == 'link_open' else child.attrGet('src') if child.type == 'image' else None
-            if link and not re.match(r'^(?:[a-z][a-z0-9+.-]*:|#|//)', link, re.IGNORECASE):
-                local(link)
-        inline_text.append(text)
+    markdown = MarkdownIt('commonmark', {'html': True}).enable('table')
+    def check_markdown(source, base):
+        inline_text = []
+        for token in markdown.parse(source):
+            if token.type != 'inline':
+                continue
+            text = ''
+            for child in token.children or []:
+                if child.type in ('text', 'code_inline'):
+                    text += child.content
+                elif child.type in ('softbreak', 'hardbreak'):
+                    text += ' '
+                link = child.attrGet('href') if child.type == 'link_open' else child.attrGet('src') if child.type == 'image' else None
+                if link and not re.match(r'^(?:[a-z][a-z0-9+.-]*:|#|\?|//)', link, re.IGNORECASE):
+                    local(link, base=base)
+            inline_text.append(text)
+        return inline_text
+
+    inline_text = check_markdown(body, root)
+    def check_supporting_markdown(directory, ancestors=frozenset()):
+        try:
+            resolved = directory.resolve(strict=True)
+            resolved.relative_to(root)
+            if resolved in ancestors:
+                return
+            next_ancestors = ancestors | {resolved}
+            for child in directory.iterdir():
+                if child.name == '.git' or (directory == root and child.name == 'PROMPT.md'):
+                    continue
+                if child.is_dir():
+                    check_supporting_markdown(child, next_ancestors)
+                elif child.suffix.lower() in ('.md', '.markdown'):
+                    source = child.resolve(strict=True)
+                    source.relative_to(root)
+                    check_markdown(source.read_text(encoding='utf-8'), directory)
+        except (OSError, ValueError, UnicodeError, RuntimeError):
+            codes.add('local-reference')
+    check_supporting_markdown(root)
     for field in ('skills', 'mcp'):
         if not isinstance(data.get(field, []), list):
             continue
