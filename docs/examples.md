@@ -1,3 +1,3 @@
 # Examples
 
-The repository includes 13 examples spanning standalone and parameterized prompts, skill references, MCP references, and mixed composition. The names are illustrative, not claims that installed capabilities exist. Validate all examples with `npm run check`.
+The gallery below is generated from the repository's actual `examples/*/PROMPT.md` files. It shows each package's metadata, declared capabilities, and source. Names are illustrative: a reference is not proof that a skill or server is installed or available. From the repository, run `npm run check` to validate every example.

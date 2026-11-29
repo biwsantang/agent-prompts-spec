@@ -1,9 +1,22 @@
 # Conformance
 
-The schema validates frontmatter; it cannot enforce directory names, body substitutions, file-system containment, or capability availability. Use the reference validator and fixture suite for package rules. Passing validation establishes structural validity, not security, runtime availability, or prompt quality.
+The [frontmatter schema](../schemas/prompt.schema.json) is only one part of validation. The [shared suite](../conformance/cases.json) also exercises package boundaries, rendering, version dispatch, and inventory resolution. Passing it is evidence for the covered cases, not proof of security, complete conformance, runtime availability, or output quality.
 
-The repository contains the [frontmatter JSON Schema](../schemas/prompt.schema.json). A deployed documentation build also includes `schemas/prompt.schema.json` beneath its base URL.
+## Package author checklist
 
-## Shared suite and independent implementation
+- `PROMPT.md` is UTF-8, inside its package, and has safe YAML frontmatter and a nonempty body.
+- `name` matches the directory; fields, types, and optional metadata follow the draft.
+- Placeholders are declared; local links and local skills resolve inside the package.
+- Desired external capabilities are documented without presenting them as installed or authorized.
+- Run `node scripts/agent-prompts.mjs validate <package-dir>` and report unverified behavior.
 
-The [shared suite](../conformance/cases.json) contains language-neutral validation, rendering and inventory-resolution cases. The JavaScript and separately coded Python implementations execute the same cases without invoking each other or sharing implementation code. The Python implementation has not been independently authored or reviewed; a pass is evidence for the cases covered, not proof of full conformance. Use `npm run check` to run both.
+## Client implementer checklist
+
+- Parse the safe version envelope and distinguish unsupported versions before applying a version-specific schema.
+- Validate package rules in addition to the frontmatter schema; enforce resolved path containment.
+- Implement literal single-pass rendering, missing-value handling, and rejection of unknown or non-string inputs.
+- Resolve exact references against the configured inventory, deduplicate identities, and report missing or ambiguous results.
+- Keep authorization, actual tool execution, and client-specific discovery separate from parsing and resolution.
+- Run the shared cases and add your own boundary and security tests; record implementation, environment, and limitations.
+
+The JavaScript and separately coded Python implementations run the same suite without calling each other or sharing implementation code. The Python implementation is not independently authored or externally reviewed. Run both with `npm run check`; the Python-only command is documented in the suite README.

@@ -37,7 +37,12 @@ def validation(case):
         else:
             (root / 'PROMPT.md').write_text(case['prompt'], encoding='utf-8')
         actual = validate(root)
-        assert actual['status'] == case['expect']['status'], actual
+        if 'statusOneOf' in case['expect']:
+            assert actual['status'] in case['expect']['statusOneOf'], actual
+            if actual['status'] == 'invalid' and 'codeIfInvalid' in case['expect']:
+                assert case['expect']['codeIfInvalid'] in actual['codes'], actual
+        else:
+            assert actual['status'] == case['expect']['status'], actual
         if 'metadata' in case['expect']:
             assert actual['data']['metadata'] == case['expect']['metadata'], actual
         if 'code' in case['expect']:

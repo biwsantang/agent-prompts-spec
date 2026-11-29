@@ -1,47 +1,97 @@
 # Agent Prompts specification
 
-**Version:** 0.1.0-draft · **Status:** draft; subject to change.
+## 1. Status, scope, and terminology
 
-This document is the authoritative normative contract. MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174. Agent Prompts is independent of Agent Skills, Agent Plugins, and MCP; it makes no claim of affiliation or endorsement.
+**Specification:** 0.1.0-draft · **Format:** 0.1 · **Status:** draft; subject to change. Agent Prompts defines a reusable task prompt package. It is independent of Agent Skills, Agent Plugins, MCP, any model, client, or registry. It does not define an execution engine, dependency installer, or permission system.
 
-## Package and parsing
+The key words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** have the meanings in RFC 2119 and RFC 8174 when capitalized. Sections 1–9 are normative; section 10 is non-normative. In a discrepancy, this specification governs over the schema or reference implementations.
 
-A prompt package is a directory containing `PROMPT.md`, which MUST resolve within the package root after symlink resolution. Other files and directories are optional and have no standardized semantics unless stated here. `PROMPT.md` MUST be UTF-8, start with a `---` line, contain a YAML 1.2 core-schema mapping with string keys at every level, end its frontmatter with a `---` line, and be followed by a nonempty Markdown body. Parsers MUST use safe YAML parsing, reject unresolved or custom YAML tags, reject duplicate mapping keys and reject non-mapping frontmatter. Standard YAML core tags are allowed. Clients MAY reject resources exceeding documented safety limits, including excessive alias expansion. Parsing MUST NOT execute code or fetch references. Unknown top-level fields MUST be rejected in this draft; `metadata` is the extension mechanism. The schema describes frontmatter only; package and body rules also apply.
+| Term | Meaning |
+| --- | --- |
+| Package | A directory containing the required `PROMPT.md`. |
+| Package root | The filesystem-resolved package directory. |
+| Client | An application that discovers, loads, renders, or uses a prompt. |
+| Renderer | A component performing argument substitution. |
+| Capability inventory | Client-configured associations between a reference and capability identities. |
+| Format version | The rules for interpreting the package; distinct from an author's prompt revision. |
 
-## Format version and evolution
+## 2. Package and filesystem boundaries
 
-The format version is distinct from a prompt author's `metadata.version`. This draft defines format version `0.1`. A package MAY declare `metadata.agent-prompts-version: "0.1"`; when omitted, clients MUST interpret it as `0.1`. This reserved key MUST be a string matching `major.minor`, with decimal integers and no leading zeroes except the number zero (for example, `0.1` or `1.0`). A malformed value is invalid. A client that does not support the declared version MUST report `unsupported-version` and MUST NOT render or execute the package as another version. Clients MUST NOT infer the format version from the package's author version, filename, or registry.
+`PROMPT.md` MUST resolve within the package root after symlink resolution. Other files and directories are optional; their semantics are not standardized unless stated here. The entry file MUST be UTF-8 and contain YAML frontmatter followed by a nonempty Markdown body.
 
-Each published format version defines its own schema and conformance suite. A future version that changes accepted fields or semantics MUST use a new `major.minor` identifier and MUST specify migration and default behavior. Future versions MUST retain the YAML 1.2 core frontmatter, string mapping keys, and this metadata key as the version-detection envelope, so `0.1` clients can identify unsupported versions before interpreting version-specific fields. `0.1` clients reject unknown top-level fields, including fields introduced by later versions; extension data belongs in the string-to-string `metadata` map. Unrecognized metadata keys MUST be preserved as data and MUST NOT alter core behavior. The implicit `0.1` default is permanent for packages without a declaration. Draft revisions of this document may change while it is under review; do not assume draft identifiers imply stability.
+All relative Markdown file links and local skill references MUST resolve inside the package root after symlink resolution. Missing local files are invalid. Anchors and absolute web links are not local files. Clients SHOULD limit resource sizes; they MAY reject resources exceeding documented safety limits, including excessive alias expansion.
 
-## Frontmatter
+## 3. Frontmatter and field definitions
 
-- `name` (required): 1–64 lowercase ASCII letters, digits and single hyphens; it MUST NOT begin or end with a hyphen and MUST match the package directory name.
-- `description` (required): nonempty string of at most 1024 characters describing the task and when it is useful.
-- `license` (optional): nonempty string identifying a license or a bundled license file. It conveys no permissions by itself.
-- `compatibility` (optional): nonempty string up to 500 characters describing environment needs.
-- `metadata` (optional): mapping of string keys to string values, including the reserved `agent-prompts-version` key described above; clients MUST treat values as untrusted data and MUST NOT interpret them as instructions or executable content.
-- `arguments` (optional): list of objects with `name`, `description`, and optional `required` (boolean; default false). Names use lowercase ASCII letters, digits and single hyphens, beginning with a letter, up to 64 characters. Names MUST be unique. Descriptions are nonempty strings. Additional object fields are not allowed.
-- `skills` and `mcp` (optional): lists of nonempty, unique strings. References are case-sensitive opaque identifiers interpreted in the client environment; a client MUST NOT infer a globally unique identity from them. `plugin:skill` and local names such as `review` are examples of client-specific names, not globally standardized resolution. A relative skill path beginning `./` identifies a package-contained directory with `SKILL.md`. Relative MCP paths have no defined meaning. Other reference syntaxes, including remote repository identifiers, are opaque and client-specific; they do not define a globally portable locator.
+The file MUST start with a `---` line, a YAML 1.2 core-schema mapping, and a closing `---` line. Mapping keys at every level MUST resolve to strings. Parsers MUST safely parse YAML, reject duplicate keys after alias resolution, unresolved or custom tags, unresolved aliases, and non-mapping frontmatter. Standard YAML core tags are allowed. Parsing MUST NOT execute code or fetch references.
 
-## Arguments and substitution
+| Field | Requirement |
+| --- | --- |
+| `name` | Required string, 1–64 lowercase ASCII letters, digits, and single hyphens; no leading or trailing hyphen; MUST match the package directory name. |
+| `description` | Required nonempty string up to 1024 characters; describes the task and when it is useful. |
+| `license` | Optional nonempty string identifying a license or bundled license file. It does not grant permissions by itself. |
+| `compatibility` | Optional nonempty string up to 500 characters describing environmental needs. |
+| `metadata` | Optional mapping of string keys to string values; includes the reserved `agent-prompts-version` key. Values are untrusted data, not instructions or executable content. |
+| `arguments` | Optional list of objects with required `name` and `description`, and optional Boolean `required` (default false). Names start with a lowercase ASCII letter, then use lowercase ASCII letters, digits, or single hyphens; they MUST NOT end with a hyphen and have a maximum of 64 characters. Names MUST be unique, descriptions nonempty, and additional object fields are forbidden. |
+| `skills`, `mcp` | Optional lists of unique nonempty strings identifying capabilities; see section 6. |
 
-In the Markdown body, `{{name}}` denotes a declared argument; all recognized placeholders MUST have a matching definition. Names follow the argument name rule above. Substitution is literal, single-pass string replacement: inserted text MUST NOT be interpreted again as a template. A backslash immediately before a recognized placeholder escapes it and is removed during rendering; the placeholder remains literal. Other braces are ordinary text. Required arguments MUST be supplied as strings before rendering; missing optional arguments render as the empty string. Supplied values MUST be strings and MUST name declared arguments; clients MUST reject unknown argument names and non-string values. Clients MUST NOT silently execute or interpret substituted content as code. This mechanism does not provide a trust boundary: an agent still sees substituted content in its prompt.
+Unknown top-level fields MUST be rejected in format 0.1. Extension data belongs in `metadata`; unrecognized metadata keys MUST be preserved as data and MUST NOT alter core behavior.
 
-## References and security
+## 4. Format versions and evolution
 
-All relative file links in the Markdown body and local skill references MUST resolve within the package root, including after symlink resolution. Links to missing local files are invalid. Anchors and absolute web links are not local files. A consumer MUST NOT automatically install, fetch, execute, or grant permissions based on a reference. Resolve non-local references against a client-configured capability inventory. The inventory associates each capability kind (`skill` or `mcp`) and exact, case-sensitive reference string with zero or more candidates. Each inventory record has a kind (`skill` or `mcp`), a nonblank reference string, and a nonblank client-defined stable identity string; duplicate inventory records for the same identity count once. A client MUST report an invalid inventory rather than resolving against malformed records. For each declared reference, a client MUST compare the complete string and kind exactly, deduplicate by candidate identity, and report `resolved` for one distinct candidate, `missing` for none, and `ambiguous` for more than one. Clients MUST NOT silently select a candidate in the latter two cases. `./` skill references use the package-local path rule instead of inventory matching. Local MCP references are opaque inventory keys, not paths. Clients MUST report ambiguous and missing capabilities and MUST NOT represent them as resolved. The prompt may still be structurally valid. The same configured inventory and exact references yield the same resolution status, but inventory identities and mappings are not globally standardized; clients MUST NOT claim that matching reference strings alone identify the same capability across different inventories. A client decides whether to proceed with a reduced workflow, ask the user, or stop. MCP credentials, server configuration, and tool schemas do not belong in prompt metadata.
+The format version is not the author's `metadata.version`. This draft defines format `0.1`. A package MAY declare `metadata.agent-prompts-version: "0.1"`; omission MUST always mean `0.1`. The reserved value MUST be a string matching `major.minor`, with decimal integers and no leading zeroes except zero itself. A malformed value is invalid.
 
-Prompts and supporting files are untrusted input. Review them before use; existing client authorization and safety rules apply. Clients SHOULD limit resource sizes and avoid following links outside the package root.
+Before applying a version-specific schema, clients MUST safely parse the version-detection envelope and identify the version. A client that does not support the declared version MUST report `unsupported-version` and MUST NOT render or execute it as another version. Clients MUST NOT infer this version from an author revision, filename, or registry.
 
-## Discovery and integration
+Every published version defines its own schema and suite. A future version that changes accepted fields or semantics MUST use a new `major.minor` identifier and specify migration and default behavior. Future versions MUST retain YAML 1.2 core frontmatter, string mapping keys, and the reserved metadata key as the version-detection envelope. Draft revisions may change; the identifier does not yet promise stability.
 
-Discovery locations and ordering are client-specific. A client MAY accept a package directory or discover `PROMPT.md` files. It MUST preserve the directory/name rule. Agent Plugins standardizes skills and MCP servers, not Agent Prompts: a client-specific integration MAY use its own controlled reverse-domain extension namespace, without adding unsupported fields to portable manifests. Legacy plugin directories and external repositories require client-specific discovery. Neither placement nor a reference guarantees availability.
+## 5. Arguments and rendering
 
-## Conformance
+A recognized `{{name}}` in the Markdown body denotes a declared argument; every recognized placeholder MUST have a declaration. Names use the argument rule in section 3. Substitution MUST be literal and single-pass: inserted text is not interpreted again as a template. A backslash immediately before a recognized placeholder escapes it; remove that backslash during rendering and leave the placeholder literal. Other braces are ordinary text.
 
-A conforming package satisfies the schema and all package, substitution, version, and local-path requirements above. A conforming renderer implements substitution and missing-argument behavior. Validation cannot establish external dependency availability or prompt quality. Evaluation is optional; isolated comparisons with realistic requests and recorded evidence are recommended. `evals/evals.json` is an authoring convention, not a validity requirement.
+Required arguments MUST be supplied as strings before rendering. A missing optional argument renders as the empty string. Supplied values MUST be strings and MUST name declared arguments; clients MUST reject unknown names and non-string values. Clients MUST NOT silently execute substituted text as code. Substitution is not a trust boundary: the agent still sees the resulting text.
 
-## Shared conformance suite
+## 6. Skill and MCP reference resolution
 
-The shared suite defines independent, language-neutral examples of package validation, argument rendering, and inventory resolution. A validator MUST apply the normative requirements even when a case is not in the suite. For supported versions, errors in the shared suite use stable categories; implementations MAY provide more detailed diagnostics. A passing suite is evidence for the covered cases, not proof of complete conformance or native client compatibility. The suite and its runner instructions are in `conformance/`.
+References are case-sensitive opaque strings. A `./` skill reference identifies a package-contained directory with `SKILL.md` and uses section 2's path rules. A `./` MCP reference is an opaque inventory key, not a path. Other strings, including `plugin:skill` and external repository identifiers, have client-specific meaning and do not define a globally portable locator.
+
+For non-local references, clients use a configured inventory. Each record has a kind (`skill` or `mcp`), a nonblank reference string, and a nonblank client-defined stable identity string. A client MUST report an invalid inventory rather than resolve malformed records. For each reference, compare the entire string and kind exactly and deduplicate candidate identities:
+
+| Distinct identities | Required result |
+| --- | --- |
+| Zero | `missing` |
+| One | `resolved` |
+| More than one | `ambiguous` |
+
+Clients MUST report missing and ambiguous capabilities and MUST NOT silently select a candidate or represent them as resolved. A prompt may still be structurally valid. The same inventory gives the same result, but matching strings across different inventories do not establish a global identity. References MUST NOT cause automatic installation, fetching, execution, or permission approval. MCP configuration, credentials, and tool schemas do not belong in prompt metadata.
+
+## 7. Client processing and failure behavior
+
+A client MAY choose its own discovery locations and ordering. For each selected package it MUST apply the package boundary and safe YAML envelope rules, read and dispatch the format version, then apply that version's schema and package rules. It MUST NOT apply the 0.1 schema to an explicitly unsupported version and report the result as ordinary 0.1 validity.
+
+After structural validation, clients check arguments and resolve capabilities separately. Invalid packages and unsupported versions MUST NOT be rendered as valid packages. Missing or ambiguous capabilities are not structural failures; the client decides whether to report and proceed with a reduced workflow, ask the user, or stop. A client MUST preserve the directory/name rule. Client-specific Agent Plugins integrations MAY use a controlled reverse-domain extension namespace without adding unsupported fields to portable manifests. Legacy plugin and external repository discovery remain client-specific.
+
+## 8. Security and trust
+
+Prompts, metadata, supporting files, and supplied arguments are untrusted. Review them before use and apply existing client authorization and safety rules. A syntactically valid package does not establish that content is safe, capabilities exist, or a user authorized an action. Never treat a reference as a grant of permission. Clients SHOULD avoid following links outside the package root and document any resource limits.
+
+## 9. Conformance
+
+A conforming **package** satisfies the 0.1 schema and the package, version, placeholder, and local-path requirements. A conforming **renderer** implements section 5 and rejects unsupported versions. A conforming **client** implements the applicable loading, version dispatch, resolution, failure, and trust requirements. Validation cannot establish external dependency availability or prompt quality.
+
+The language-neutral suite in `conformance/` covers representative validation, rendering, and resolution cases. Validators MUST apply the normative requirements even when a case is absent. The suite's categories are stable for covered cases; implementations MAY provide more detailed diagnostics. A passing suite is evidence for those cases, not proof of complete conformance or native client compatibility.
+
+## 10. Examples and design notes (non-normative)
+
+A minimal package needs only the file below:
+
+```markdown
+---
+name: explain-concept
+description: Explain a topic with a simple example.
+---
+
+Explain the topic in plain language.
+```
+
+The directory must be named `explain-concept`. An optional `evals/evals.json` can hold realistic requests, expected outcomes, and fixture paths. Evaluations are authoring guidance, not a condition of package validity. A skill or MCP reference expresses a desired capability; actual discovery, permissions, and availability remain with the client.

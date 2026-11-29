@@ -29,8 +29,19 @@ export function validate(directory) {
     const document = YAML.parseDocument(match[1], { uniqueKeys: true, version: '1.2', schema: 'core' });
     if (document.errors.length || document.warnings.length) throw document.errors[0] ?? document.warnings[0];
     let invalidKey = false;
-    YAML.visit(document, { Pair(_, pair) { if (!YAML.isScalar(pair.key) || typeof pair.key.value !== 'string') invalidKey = true; } });
-    if (invalidKey) { add('schema', 'mapping keys must be strings'); return result(); }
+    let duplicateKey = false;
+    YAML.visit(document, { Map(_, mapping) {
+      const seen = new Set();
+      for (const pair of mapping.items) {
+        const key = YAML.isAlias(pair.key) ? pair.key.resolve(document) : pair.key;
+        if (YAML.isAlias(pair.key) && !key) throw new Error('unresolved alias in mapping key');
+        if (!YAML.isScalar(key) || typeof key.value !== 'string') { invalidKey = true; continue; }
+        if (seen.has(key.value)) duplicateKey = true;
+        seen.add(key.value);
+      }
+    } });
+    if (duplicateKey) { add('yaml', 'duplicate mapping key after alias resolution'); return result(); }
+    if (invalidKey) { add('schema', 'mapping keys must resolve to strings'); return result(); }
     data = document.toJS({ maxAliasCount: 100 });
   }
   catch (error) { add('yaml', `Invalid YAML: ${error.message}`); return result(); }
@@ -76,14 +87,26 @@ export function render(data, body, values = {}) {
 
 
 // Resolution is a pure lookup over a client-supplied inventory, not installation or access.
+export function validateInventory(inventory) {
+  if (!Array.isArray(inventory) || inventory.some(item => !item || !['skill', 'mcp'].includes(item.kind) || typeof item.reference !== 'string' || !item.reference.trim() || typeof item.identity !== 'string' || !item.identity.trim())) throw new Error('invalid-inventory');
+}
+
 export function resolveReference(kind, reference, inventory) {
-  if (!['skill', 'mcp'].includes(kind) || typeof reference !== 'string' || !Array.isArray(inventory)) throw new Error('invalid resolution input');
-  if (!reference.trim() || inventory.some(item => !item || !['skill', 'mcp'].includes(item.kind) || typeof item.reference !== 'string' || !item.reference.trim() || typeof item.identity !== 'string' || !item.identity.trim())) throw new Error('invalid-inventory');
+  if (!['skill', 'mcp'].includes(kind) || typeof reference !== 'string' || !reference.trim()) throw new Error('invalid resolution input');
+  validateInventory(inventory);
   if (kind === 'skill' && reference.startsWith('./')) return { status: 'local' };
   const matches = new Set(inventory.filter(item => item.kind === kind && item.reference === reference).map(item => item.identity));
   if (!matches.size) return { status: 'missing' };
   if (matches.size > 1) return { status: 'ambiguous' };
   return { status: 'resolved', identity: [...matches][0] };
+}
+
+export function resolveCapabilities(data, inventory) {
+  validateInventory(inventory);
+  return ['skills', 'mcp'].flatMap(field => (data[field] ?? []).map(reference => {
+    const kind = field === 'skills' ? 'skill' : 'mcp';
+    return { kind, reference, ...resolveReference(kind, reference, inventory) };
+  }));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

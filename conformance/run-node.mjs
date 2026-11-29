@@ -19,7 +19,10 @@ for (const item of suite.validation) check(`validation/${item.id}`, () => {
     if (item.entry_symlink) { fs.writeFileSync(path.join(temp, 'outside-prompt.md'), item.prompt); fs.symlinkSync(path.join(temp, 'outside-prompt.md'), path.join(dir, 'PROMPT.md')); }
     else fs.writeFileSync(path.join(dir, 'PROMPT.md'), item.prompt);
     const actual = validate(dir);
-    assert.equal(actual.status, item.expect.status);
+    if (item.expect.statusOneOf) {
+      assert.ok(item.expect.statusOneOf.includes(actual.status), `unexpected status ${actual.status}`);
+      if (actual.status === 'invalid' && item.expect.codeIfInvalid) assert.ok(actual.codes.includes(item.expect.codeIfInvalid));
+    } else assert.equal(actual.status, item.expect.status);
     if (item.expect.metadata) assert.deepEqual(actual.data.metadata, item.expect.metadata);
     if (item.expect.code) assert.ok(actual.codes.includes(item.expect.code), `expected ${item.expect.code}, got ${actual.codes}`);
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }

@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const cli = path.resolve('scripts/agent-prompts.mjs');
+const demo = path.resolve('integrations/demo-client.mjs');
+function run(script, ...args) { return spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' }); }
+function setup(fn) {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'prompt-cli-'));
+  try {
+    const dir = path.join(temp, 'sample'); fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: sample\ndescription: Explain a topic.\narguments:\n  - {name: topic, description: The topic, required: true}\nskills: [example:explain]\n---\n\nExplain {{topic}}.\n');
+    const args = path.join(temp, 'values.json'); fs.writeFileSync(args, JSON.stringify({ topic: 'queues' }));
+    const inv = path.join(temp, 'inventory.json'); fs.writeFileSync(inv, JSON.stringify([{ kind: 'skill', reference: 'example:explain', identity: 'example-v1' }]));
+    fn({ temp, dir, args, inv });
+  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+}
+test('author creates, validates, reads, renders, and resolves a package', () => setup(({ dir, args, inv }) => {
+  assert.equal(run(cli, 'validate', dir).status, 0);
+  assert.equal(JSON.parse(run(cli, 'read', dir).stdout).name, 'sample');
+  assert.equal(run(cli, 'render', dir, '--args', args).stdout.trim(), 'Explain queues.');
+  assert.equal(JSON.parse(run(cli, 'resolve', dir, '--inventory', inv).stdout).references[0].identity, 'example-v1');
+  const output = run(demo, dir, args, inv); assert.equal(output.status, 0, output.stderr); assert.match(JSON.parse(output.stdout).rendered, /Explain queues/);
+}));
+test('client rejects missing or ambiguous capabilities and missing arguments', () => setup(({ temp, dir, args }) => {
+  const inventory = path.join(temp, 'inventory.json'); fs.writeFileSync(inventory, '[]');
+  const unresolved = run(cli, 'resolve', dir, '--inventory', inventory); assert.equal(unresolved.status, 1); assert.equal(JSON.parse(unresolved.stdout).references[0].status, 'missing');
+  assert.equal(run(demo, dir, args, inventory).status, 1);
+  assert.match(run(cli, 'render', dir).stderr, /missing required/);
+  fs.writeFileSync(inventory, JSON.stringify([{kind:'skill',reference:'example:explain',identity:'a'},{kind:'skill',reference:'example:explain',identity:'b'}]));
+  assert.equal(JSON.parse(run(cli, 'resolve', dir, '--inventory', inventory).stdout).references[0].status, 'ambiguous');
+}));
+test('client reports unsupported version before schema errors', () => setup(({ dir }) => {
+  fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: wrong\nmetadata:\n  agent-prompts-version: "0.2"\nfuture: value\n---\n\nTask.\n');
+  const result = run(cli, 'read', dir); assert.equal(result.status, 1); assert.match(result.stderr, /unsupported/);
+}));
+
+test('sample client prepares the multi-capability website example without invoking capabilities', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'prompt-demo-'));
+  try {
+    const values = path.join(temp, 'values.json'); const inventory = path.join(temp, 'inventory.json');
+    fs.writeFileSync(values, JSON.stringify({ goal: 'a library' }));
+    const entries = [
+      {kind:'skill',reference:'designkit:design',identity:'design-v1'},
+      {kind:'skill',reference:'engkit:implement',identity:'implement-v1'},
+      {kind:'skill',reference:'qakit:test',identity:'test-v1'},
+      {kind:'mcp',reference:'playwright',identity:'browser-v1'}
+    ];
+    fs.writeFileSync(inventory, JSON.stringify(entries));
+    const result = run(demo, path.resolve('examples/create-website'), values, inventory);
+    assert.equal(result.status, 0, result.stderr);
+    const parsed = JSON.parse(result.stdout); assert.equal(parsed.formatVersion, '0.1'); assert.equal(parsed.references.length, 4);
+    assert.ok(parsed.references.every(item => item.status === 'resolved')); assert.match(parsed.rendered, /a library/);
+    fs.writeFileSync(inventory, JSON.stringify(entries.slice(0, 3)));
+    const missing = run(demo, path.resolve('examples/create-website'), values, inventory);
+    assert.equal(missing.status, 1); assert.match(missing.stderr, /missing/);
+  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+});

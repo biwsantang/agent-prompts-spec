@@ -1,7 +1,28 @@
 # Evaluating prompts
 
-Start with two or three realistic user requests that vary in context and include an edge case. Write a human-readable expected outcome and optional fixture paths in `evals/evals.json`; see the repository's review-pull-request example. The format adapts the [Agent Skills evaluation guidance](https://agentskills.io/skill-creation/evaluating-skills); it is optional and has no effect on package validity.
+Use realistic requests, expected outcomes, and optional fixture paths in `evals/evals.json`. This optional authoring convention adapts the [Agent Skills evaluation guidance](https://agentskills.io/skill-creation/evaluating-skills); it is not a package-validity requirement.
 
-Useful comparisons include the original request versus the enhanced prompt, the prompt alone versus the prompt with its referenced skills, or a previous revision versus an update. Run each condition in an isolated context with the same task, fixtures, model, settings, and available capabilities. Record versions, actual output, evidence, and costs or elapsed time where available. Inspect whether the result satisfies observable task outcomes, not merely whether the prompt was read.
+## Example evaluation plan
 
-Grade failures and uncertainty honestly, then make a targeted change and repeat. A few cases show examples of behavior, not broad statistical reliability. Never call an example output or an unexecuted case a successful evaluation. There is no separate evaluation service in this project.
+| Part | Example |
+| --- | --- |
+| Task | Review a small API change that removes a response field. |
+| Fixture | A sanitized diff, the old API contract, and a test that expects the field. |
+| Expected outcome | Identify the compatibility break, cite evidence, and avoid claiming unrun tests. |
+| Baseline | Give the agent the original user request and fixture. |
+| Candidate | Give the same agent the rendered review prompt and the identical fixture. |
+| Observation | Record actual outputs, evidence, model, settings, time and cost when available. |
+| Revision | If the candidate misses the contract, clarify the evidence request and rerun both conditions. |
+
+This table is an **evaluation design**, not a claim that a run happened. Use isolated contexts and consistent inputs and capabilities. Compare actual outputs, not merely whether a prompt was read. Grade limitations honestly, keep examples separate from evidence, and avoid extrapolating reliability from a few cases. No separate evaluation service is required.
+
+## Illustrative results and revision
+
+The following is a **fictional walkthrough**, not a recorded evaluation or evidence that this prompt improves an agent:
+
+- **Fixture:** an API diff removes `customer.phone`; the old contract and a client test still require it.
+- **Illustrative baseline response:** “The change simplifies the response,” with no mention of the client test.
+- **Illustrative candidate response:** “Removing `customer.phone` can break clients that require it,” citing the old contract and test.
+- **Observation:** in this illustration, the candidate identifies the compatibility risk the baseline missed; the result says nothing about other tasks or models.
+- **Limitation:** a single hypothetical case provides no measured effect, test execution, model result, or reliability evidence.
+- **Possible revision:** if a real candidate instead missed the test, add “compare changed fields with the previous contract and relevant client tests,” then rerun both conditions with the same fixture and record the actual results.

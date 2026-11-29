@@ -68,3 +68,10 @@ test('rejects a PROMPT.md symlink that escapes its package', () => fixture(doc(g
 test('accepts safe YAML aliases', () => fixture(doc('name: test-prompt\ndescription: &description A useful test prompt.\nmetadata: {copy: *description}'), dir => {
   assert.deepEqual(validate(dir).errors, []);
 }));
+
+test('reference validator rejects excessive alias expansion within its documented limit', () => {
+  const aliases = Array.from({ length: 105 }, (_, index) => `  key${index}: *item`).join('\n');
+  fixture(doc(`${good}\nmetadata:\n  original: &item value\n${aliases}`), dir => {
+    assert.ok(validate(dir).errors.some(error => /alias count/i.test(error)));
+  });
+});

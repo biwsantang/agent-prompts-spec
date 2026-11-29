@@ -323,6 +323,66 @@
           "__proto__": "safe"
         }
       }
+    },
+    {
+      "id": "alias-string-key",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Test alias keys.\nmetadata:\n  anchor: &key another-key\n  ? *key\n  : value\n---\n\nTest.\n",
+      "expect": {
+        "status": "valid",
+        "metadata": {
+          "anchor": "another-key",
+          "another-key": "value"
+        }
+      }
+    },
+    {
+      "id": "alias-non-string-key",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Test alias keys.\nmetadata:\n  anchor: &key 12\n  ? *key\n  : value\n---\n\nTest.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "schema"
+      }
+    },
+    {
+      "id": "alias-duplicate-key",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Test alias keys.\nmetadata:\n  anchor: &key anchor\n  ? *key\n  : value\n---\n\nTest.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "yaml"
+      }
+    },
+    {
+      "id": "alias-missing-target",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Test alias keys.\nmetadata:\n  ? *missing\n  : value\n---\n\nTest.\n",
+      "expect": {
+        "status": "invalid",
+        "code": "yaml"
+      }
+    },
+    {
+      "id": "dispatch-before-schema",
+      "package": "test-prompt",
+      "prompt": "---\nname: wrong\nmetadata:\n  agent-prompts-version: \"0.2\"\nfuture-field: present\n---\n\nTest.\n",
+      "expect": {
+        "status": "unsupported",
+        "code": "unsupported-version"
+      }
+    },
+    {
+      "id": "alias-resource-limit",
+      "package": "test-prompt",
+      "prompt": "---\nname: test-prompt\ndescription: Test alias resource limits.\nmetadata:\n  base: &v value\n  key0: *v\n  key1: *v\n  key2: *v\n  key3: *v\n  key4: *v\n  key5: *v\n  key6: *v\n  key7: *v\n  key8: *v\n  key9: *v\n  key10: *v\n  key11: *v\n  key12: *v\n  key13: *v\n  key14: *v\n  key15: *v\n  key16: *v\n  key17: *v\n  key18: *v\n  key19: *v\n  key20: *v\n  key21: *v\n  key22: *v\n  key23: *v\n  key24: *v\n  key25: *v\n  key26: *v\n  key27: *v\n  key28: *v\n  key29: *v\n  key30: *v\n  key31: *v\n  key32: *v\n  key33: *v\n  key34: *v\n  key35: *v\n  key36: *v\n  key37: *v\n  key38: *v\n  key39: *v\n  key40: *v\n  key41: *v\n  key42: *v\n  key43: *v\n  key44: *v\n  key45: *v\n  key46: *v\n  key47: *v\n  key48: *v\n  key49: *v\n  key50: *v\n  key51: *v\n  key52: *v\n  key53: *v\n  key54: *v\n  key55: *v\n  key56: *v\n  key57: *v\n  key58: *v\n  key59: *v\n  key60: *v\n  key61: *v\n  key62: *v\n  key63: *v\n  key64: *v\n  key65: *v\n  key66: *v\n  key67: *v\n  key68: *v\n  key69: *v\n  key70: *v\n  key71: *v\n  key72: *v\n  key73: *v\n  key74: *v\n  key75: *v\n  key76: *v\n  key77: *v\n  key78: *v\n  key79: *v\n  key80: *v\n  key81: *v\n  key82: *v\n  key83: *v\n  key84: *v\n  key85: *v\n  key86: *v\n  key87: *v\n  key88: *v\n  key89: *v\n  key90: *v\n  key91: *v\n  key92: *v\n  key93: *v\n  key94: *v\n  key95: *v\n  key96: *v\n  key97: *v\n  key98: *v\n  key99: *v\n  key100: *v\n  key101: *v\n  key102: *v\n  key103: *v\n  key104: *v\n---\n\nTest.\n",
+      "expect": {
+        "statusOneOf": [
+          "valid",
+          "invalid"
+        ],
+        "codeIfInvalid": "yaml"
+      }
     }
   ],
   "rendering": [

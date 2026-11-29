@@ -6,3 +6,6 @@ website/src/content/docs/guides/
 website/public/schemas/
 __pycache__/
 website/public/conformance/
+website/public/markdown/
+website/public/llms.txt
+website/public/specification-source.json
