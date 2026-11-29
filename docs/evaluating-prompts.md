@@ -1,6 +1,6 @@
 # Evaluating prompts
 
-Use realistic requests, expected outcomes, and optional fixture paths in `evals/evals.json`. This optional authoring convention adapts the [Agent Skills evaluation guidance](https://agentskills.io/skill-creation/evaluating-skills); it is not a package-validity requirement.
+Use realistic requests, expected outcomes, and optional fixture paths in `evals/evals.json`, with input files under `evals/files/` when useful. This optional authoring convention adapts the [Agent Skills evaluation guidance](https://agentskills.io/skill-creation/evaluating-skills); its shape and presence are not package-validity requirements. The [create-website evaluation](https://github.com/biwsantang/agent-prompts-spec/blob/main/examples/create-website/evals/evals.json) is an evaluation plan, not a recorded result.
 
 ## Example evaluation plan
 

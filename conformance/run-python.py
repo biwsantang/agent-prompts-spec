@@ -30,6 +30,10 @@ def validation(case):
             dest.write_text(value, encoding='utf-8')
         for name, value in case.get('outside', {}).items():
             (parent / name).write_text(value, encoding='utf-8')
+        for name, target in case.get('symlinks', {}).items():
+            dest = root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.symlink(os.path.abspath(root / target), dest)
         if case.get('entry_symlink'):
             outside = parent / 'outside-prompt.md'
             outside.write_text(case['prompt'], encoding='utf-8')

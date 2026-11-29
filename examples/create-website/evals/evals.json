@@ -1,0 +1,11 @@
+{
+  "prompt_name": "create-website",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create a landing page using the supplied library brief.",
+      "expected_output": "A responsive page with opening hours, events, accessible navigation, and evidence-backed verification or a clear account of any unverified checks.",
+      "files": ["evals/files/library-brief.md"]
+    }
+  ]
+}

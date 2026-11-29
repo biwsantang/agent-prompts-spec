@@ -49,6 +49,28 @@ def validate(root):
     if isinstance(version, str) and re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version) and version != '0.1':
         return {'status': 'unsupported', 'codes': ['unsupported-version']}
 
+    visited = set()
+    def check_supporting_directory(directory):
+        try:
+            resolved = directory.resolve(strict=True)
+            resolved.relative_to(root)
+            if resolved == root:
+                raise ValueError('supporting directory is the package root')
+            if resolved in visited:
+                return
+            visited.add(resolved)
+            for child in resolved.iterdir():
+                if child.name.lower() == 'prompt.md':
+                    codes.add('nested-prompt')
+                elif child.is_dir():
+                    check_supporting_directory(child)
+        except (OSError, ValueError):
+            codes.add('support-directory')
+    for name in ('examples', 'assets', 'evals'):
+        directory = root / name
+        if directory.exists() or directory.is_symlink():
+            check_supporting_directory(directory)
+
     def nonempty(value, maximum=None):
         return isinstance(value, str) and bool(value.strip()) and (maximum is None or len(value) <= maximum)
 
