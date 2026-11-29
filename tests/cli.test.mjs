@@ -46,6 +46,18 @@ test('author fixes a supporting link before the client can prepare the prompt', 
   const ready = run(demo, dir, args, inv);
   assert.equal(ready.status, 0, ready.stderr); assert.match(JSON.parse(ready.stdout).rendered, /explain queues/);
 }));
+test('author fixes a Markdown anchor before the client can prepare the prompt', () => setup(({ dir, args, inv }) => {
+  const examples = path.join(dir, 'examples'); fs.mkdirSync(examples);
+  const guide = path.join(examples, 'guide.md');
+  fs.writeFileSync(guide, '# Existing heading\n\n[details](#missing-heading)\n');
+  const invalid = run(cli, 'validate', dir);
+  assert.equal(invalid.status, 1); assert.match(invalid.stderr, /missing Markdown heading anchor/);
+  assert.equal(run(demo, dir, args, inv).status, 1);
+  fs.appendFileSync(guide, '\n## Missing heading\n');
+  assert.equal(run(cli, 'validate', dir).status, 0);
+  const ready = run(demo, dir, args, inv);
+  assert.equal(ready.status, 0, ready.stderr); assert.match(JSON.parse(ready.stdout).rendered, /explain queues/);
+}));
 test('client reports unsupported version before schema errors', () => setup(({ dir }) => {
   fs.writeFileSync(path.join(dir, 'PROMPT.md'), '---\nname: wrong\nmetadata:\n  agent-prompts-version: "0.2"\nfuture: value\n---\n\nTask.\n');
   const result = run(cli, 'read', dir); assert.equal(result.status, 1); assert.match(result.stderr, /unsupported/);
