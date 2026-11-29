@@ -10,6 +10,6 @@ Feedback is particularly useful on:
 4. Whether package-local links, symlinks, template escaping, optional arguments, and resource limits are specified precisely enough.
 5. Whether the test suite omits a realistic case, or two independent client implementations interpret any requirement differently.
 
-Known limit: the same reference can map to different capabilities in different client inventories. This draft does not define a global identity, repository locator, registry, installation protocol, or authorization mechanism. Nor does it claim that Codex or Claude natively discovers `PROMPT.md` packages. GitHub-hosted CI and deployment remain unverified until a remote repository exists.
+Known limit: the same reference can map to different capabilities in different client inventories. This draft does not define a global identity, repository locator, registry, installation protocol, or authorization mechanism. Nor does it claim that Codex or Claude natively discovers `PROMPT.md` packages. Review the latest [GitHub Actions results](https://github.com/biwsantang/agent-prompts-spec/actions) for the revision being discussed.
 
-Open an issue or propose a change with a concrete input, expected behavior, observed behavior, and compatibility impact. Do not include sensitive source material in public cases.
+Open a [GitHub issue](https://github.com/biwsantang/agent-prompts-spec/issues/new) or propose a change with a concrete input, expected behavior, observed behavior, and compatibility impact. Do not include sensitive source material in public cases.
