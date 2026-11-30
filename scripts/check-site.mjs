@@ -112,6 +112,24 @@ try {
         }
       }
     }
+    // Compare rendered code with its Markdown source: syntax highlighting wraps each
+    // line separately, and empty lines can contain a placeholder newline.
+    if (route) {
+      const slug = route === 'reference/specification/' ? 'specification' : route.split('/')[1];
+      const markdown = await (await fetch(new URL(`markdown/${slug}.md`, baseUrl))).text();
+      const expected = markdownParser.parse(markdown, {}).filter(token => token.type === 'fence' || token.type === 'code_block').map(token => token.content.replace(/\n$/, ''));
+      const rendered = await page.locator('main pre code').evaluateAll(nodes => nodes.map(node => {
+        const lines = [...node.querySelectorAll('.ec-line .code')];
+        return lines.length ? lines.map(line => line.textContent.replaceAll('\n', '')).join('\n') : node.textContent.replace(/\n$/, '');
+      }));
+      assert.deepEqual(rendered, expected, `${route}: rendered code differs from Markdown source`);
+      const overflowingMarkdown = await page.locator("main pre[data-language='markdown']").evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth + 1).length);
+      assert.equal(overflowingMarkdown, 0, `${route}: Markdown examples must wrap within their code blocks`);
+    }
+    if (route === 'guides/example-create-website/') {
+      assert.equal(await page.locator('main h3#context').count(), 1, 'scenario context must be nested under the scenario');
+      assert.equal(await page.locator('main h3#result').count(), 1, 'scenario result must be nested under the scenario');
+    }
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(`${route}: page overflows at ${width}px`);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     if (results.violations.length) throw new Error(`${route} ${width}px: ${JSON.stringify(results.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.html) })))}`);
