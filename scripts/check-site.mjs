@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import MarkdownIt from 'markdown-it';
+import YAML from 'yaml';
 
 const base = process.env.SITE_TEST_URL;
 const executablePath = process.env.CHROME_PATH;
@@ -71,6 +72,11 @@ for (const name of examples) {
   if (fs.existsSync(evaluation)) assert.ok(page.includes(fs.readFileSync(evaluation, 'utf8').trimEnd()), `missing evaluation plan ${name}`);
 }
 const detail = await (await fetch(new URL('markdown/example-create-website.md', baseUrl))).text();
+const scenarioSource = fs.readFileSync('examples/create-website/examples/library-landing.md', 'utf8');
+const scenarioHeader = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(scenarioSource);
+const scenarioMetadata = YAML.parse(scenarioHeader[1]);
+assert.ok(detail.includes(scenarioMetadata.arguments.goal));
+assert.ok(detail.includes(`Provenance: ${scenarioMetadata.kind}`));
 for (const file of ['PROMPT.md', 'evals/evals.json', 'evals/files/library-brief.md']) assert.ok(detail.includes(fs.readFileSync(`examples/create-website/${file}`, 'utf8').trimEnd()), `missing example material ${file}`);
 const illustration = await fetch(new URL('showcase/create-website/library-layout.svg', baseUrl));
 assert.equal(await illustration.text(), fs.readFileSync('examples/create-website/assets/library-layout.svg', 'utf8'));

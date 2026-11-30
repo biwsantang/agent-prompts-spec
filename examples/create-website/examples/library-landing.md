@@ -1,13 +1,16 @@
-# Community library landing page
+---
+title: Community library landing page
+kind: illustrative
+arguments:
+  goal: A welcoming, responsive landing page for a neighborhood library, with opening hours and upcoming events.
+---
 
-**Scenario:** A neighborhood library wants a small public website for visitors.
+## Context
 
-**User request:** Create a welcoming landing page that explains opening hours and helps visitors find events.
+The library has no existing website. It needs accessible navigation. See the [illustrative layout](../assets/library-layout.svg) and the [evaluation brief](../evals/files/library-brief.md).
 
-**Context:** The library has no existing website. It needs a responsive layout and accessible navigation. See the [illustrative layout](../assets/library-layout.svg) and the [evaluation brief](../evals/files/library-brief.md).
+## Result
 
-**Expected outcome:** A page with opening hours, an events section, clear navigation, and verification of the important visitor journeys.
+A possible page is headed “Your neighborhood library,” followed by hours, upcoming events, and a prominent events link. This is an authored illustration, not a screenshot or a recorded agent execution.
 
-**Illustrative output:** A page headed “Your neighborhood library,” followed by hours, upcoming events, and a prominent events link. This describes a possible result; it is not a screenshot or a recorded agent execution.
-
-**Notes:** The parent `PROMPT.md` supplies the reusable instructions. Actual capabilities and test results depend on the client and must be reported from evidence.
+Actual capabilities and test results depend on the client and must be reported from evidence.

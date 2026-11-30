@@ -36,7 +36,7 @@ node integrations/demo-client.mjs examples/create-website /tmp/prompt-values.jso
 
 The client emits JSON with the format version, resolved identities, and rendered text. Remove an inventory entry to observe a missing-capability failure. Add another entry with the same reference and a different identity to observe ambiguity; a repeated row with the same identity is not ambiguous. This sample only parses and prepares text: it does not launch an agent, check server health, fetch, install, connect, or authorize anything.
 
-The standalone CLI offers `validate`, `read`, `render`, and `resolve`; run it without arguments for usage. `resolve` reports local paths separately, and returns a nonzero exit when a capability is missing or ambiguous. See the shared conformance suite for the expected validation, rendering, and resolution cases. Real clients must supply their own discovery, authorization, and runtime controls.
+The standalone CLI offers `validate`, `read`, `render`, `resolve`, and optional `examples` inspection; run it without arguments for usage. `resolve` reports local paths separately, and returns a nonzero exit when a capability is missing or ambiguous. See the shared conformance suite for the expected validation, rendering, and resolution cases. Real clients must supply their own discovery, authorization, and runtime controls.
 
 Agent Plugins does not standardize prompt components. Client-specific integrations may use a controlled reverse-domain extension namespace; do not add an unsupported field to a portable manifest. Repository-qualified strings remain opaque inventory keys rather than universal locators.
 
@@ -51,6 +51,7 @@ If frontmatter declares `metadata.agent-prompts-version: "0.2"`, a 0.1-only clie
 | `validate <package>` | Success message after structural validation. | Exit 1 for invalid or unsupported packages; a version error identifies `unsupported`. |
 | `read <package>` | Parsed frontmatter as JSON; omitted version metadata remains omitted. | Exit 1 if the package is not valid. |
 | `render <package> [--args values.json]` | Rendered Markdown on stdout. | Exit 1 for missing declared arguments, unknown arguments, or non-string values or an invalid package. |
+| `examples <package>` | JSON example metadata, diagnostics, and rendered prompt only when values are complete. | Exit 1 for invalid package or example metadata; incomplete values are reported without failing. |
 | `resolve <package> --inventory inventory.json` | JSON references and statuses; package-local skills report `local`. | Exit 1 for malformed inventory, missing or ambiguous references, or an invalid package. |
 
 Use `node scripts/agent-prompts.mjs` before each command. Missing or invalid command-line syntax exits 2; input-file and JSON errors exit 1. Output and diagnostics do not assert that a capability is running or that a subsequent action is authorized.

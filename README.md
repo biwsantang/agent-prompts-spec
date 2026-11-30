@@ -12,7 +12,7 @@ Agent Prompts is a draft, vendor-independent format for sharing user task prompt
 
 ## Development
 
-Requires Node.js 22.12 or newer and `uv` for the independent Python conformance run. Run `npm ci`, `npm run check`, and `npm run build`; `uv` supplies Python 3.13 and pinned parser dependencies. Run `npm run dev` for local documentation. Validate a package with `node scripts/agent-prompts.mjs validate examples/explain-concept`; use `read`, `render`, and `resolve` for the other reference operations. The validator checks structure and contained local references, not external capabilities or quality. See [contributing](CONTRIBUTING.md). To check the built site, serve it at its configured base path and run `SITE_TEST_URL=<site-url> CHROME_PATH=<chrome-executable> npm run check:site`.
+Requires Node.js 22.12 or newer and `uv` for the independent Python conformance run. Run `npm ci`, `npm run check`, and `npm run build`; `uv` supplies Python 3.13 and pinned parser dependencies. Run `npm run dev` for local documentation. Validate a package with `node scripts/agent-prompts.mjs validate examples/explain-concept`; use `read`, `render`, and `resolve` for other reference operations, or `examples examples/create-website` to inspect optional demonstrations. The validator checks structure and contained local references, not external capabilities or quality. See [contributing](CONTRIBUTING.md). To check the built site, serve it at its configured base path and run `SITE_TEST_URL=<site-url> CHROME_PATH=<chrome-executable> npm run check:site`.
 
 ## Status and licensing
 

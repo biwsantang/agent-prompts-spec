@@ -10,7 +10,7 @@ create-website/
 └── evals/                      # evaluation cases and optional inputs
 ```
 
-Use Markdown for a simple example; a larger scenario can have its own directory with a `README.md`, files, and artifacts. Label outcomes as illustrative or observed and include provenance when available. Keep raw session history outside the package. When a use case needs a different reusable task or capability composition, consider promoting it to a sibling package.
+Use Markdown for a simple [example](examples.md); a larger scenario can have its own directory with a `README.md`, files, and artifacts. Label outcomes as illustrative or observed and include provenance when available. Keep raw session history outside the package. When a use case needs a different reusable task or capability composition, consider promoting it to a sibling package.
 
 Do not put a second `PROMPT.md` (in any letter case) anywhere in these supporting directories, including through symlinks. Consumers stop package discovery at the parent and do not interpret supporting materials as separate prompts. Local links and images in any supporting Markdown file resolve relative to that file, not to `PROMPT.md`. Fragments targeting Markdown must match the target document's heading identifiers; see the specification for the deterministic algorithm. Fragments in non-Markdown assets and external URL availability are outside validation. Local targets and skill paths must stay inside the package after symlink resolution; directory symlinks inspected by the validator must stay inside too. Git administrative entries are excluded. Validate before sharing.
 
