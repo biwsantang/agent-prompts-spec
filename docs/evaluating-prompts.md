@@ -16,6 +16,20 @@ Use realistic requests, expected outcomes, and optional fixture paths in `evals/
 
 This table is an **evaluation design**, not a claim that a run happened. Use isolated contexts and consistent inputs and capabilities. Compare actual outputs, not merely whether a prompt was read. Grade limitations honestly, keep examples separate from evidence, and avoid extrapolating reliability from a few cases. No separate evaluation service is required.
 
+## Assess behavior and evidence
+
+Choose checks that fit the intended task, not a universal response template.
+
+| Concern | Evidence to look for |
+| --- | --- |
+| Outcome and deliverables | The requested artifact or findings, not only a description of them |
+| Decisions and recovery | Appropriate handling of relevant conditions and recoverable in-scope failures |
+| Completion and blockers | Whether completed work, remaining requirements, and genuine blockers are distinguished |
+| Communication | Meaningful, proportionate updates when the task warrants them |
+| Verification | Checks actually executed, their outcomes, and explicit gaps |
+
+For sustained-work prompts, include a recoverable failure and a genuine blocker when they matter. Record the client, model, capabilities, inputs, and environment when available. Fewer tool calls or tokens alone do not establish a better outcome. A formatted answer, an illustrative example, and an observed execution do not by themselves prove an evaluation passed.
+
 ## Illustrative results and revision
 
 The following is a **fictional walkthrough**, not a recorded evaluation or evidence that this prompt improves an agent:
