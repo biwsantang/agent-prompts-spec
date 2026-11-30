@@ -35,13 +35,16 @@ for (const item of examples) {
 gallery += `\n[Explore the complete create-website package](${siteUrl}${basePath}/guides/example-create-website/), including its scenario, asset, and evaluation fixture.\n`;
 guides.set('examples', gallery);
 const sample = examples.find(item => item.name === 'create-website');
-const scenario = fs.readFileSync('examples/create-website/examples/library-landing.md', 'utf8')
-  .replace(/^# /, '### ')
+const scenarioSource = fs.readFileSync('examples/create-website/examples/library-landing.md', 'utf8');
+const scenarioHeader = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(scenarioSource);
+const scenarioMetadata = scenarioHeader ? YAML.parse(scenarioHeader[1]) : {};
+const scenario = scenarioSource.slice(scenarioHeader?.[0].length ?? 0)
   .replace('../assets/library-layout.svg', `${basePath}/showcase/create-website/library-layout.svg`)
   .replace('../evals/files/library-brief.md', 'https://github.com/biwsantang/agent-prompts-spec/blob/main/examples/create-website/evals/files/library-brief.md');
 const evaluation = fs.readFileSync('examples/create-website/evals/evals.json', 'utf8');
 const brief = fs.readFileSync('examples/create-website/evals/files/library-brief.md', 'utf8');
-guides.set('example-create-website', guides.get('example-create-website') + `\n\`\`\`\`markdown\n${sample.content.trimEnd()}\n\`\`\`\`\n\n## Illustrative scenario\n\n${scenario}\n\n![Illustrative library layout; not a recorded execution](${basePath}/showcase/create-website/library-layout.svg)\n\n## Evaluation plan and fixture\n\nThese are input and expected outcome, not observed results.\n\n\`\`\`json\n${evaluation.trimEnd()}\n\`\`\`\n\n\`\`\`markdown\n${brief.trimEnd()}\n\`\`\`\n`);
+const exampleValues = YAML.stringify({ arguments: scenarioMetadata.arguments ?? {} }, { lineWidth: 0 }).trimEnd();
+guides.set('example-create-website', guides.get('example-create-website') + `\n\`\`\`\`markdown\n${sample.content.trimEnd()}\n\`\`\`\`\n\n## Illustrative scenario\n\nProvenance: ${scenarioMetadata.kind ?? 'unspecified'}. Argument values for the canonical prompt:\n\n\`\`\`yaml\n${exampleValues}\n\`\`\`\n\n${scenario}\n\n![Illustrative library layout; not a recorded execution](${basePath}/showcase/create-website/library-layout.svg)\n\n## Evaluation plan and fixture\n\nThese are input and expected outcome, not observed results.\n\n\`\`\`json\n${evaluation.trimEnd()}\n\`\`\`\n\n\`\`\`markdown\n${brief.trimEnd()}\n\`\`\`\n`);
 const spec = fs.readFileSync('SPECIFICATION.md', 'utf8');
 const gitRevision = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
 const gitStatus = spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' });

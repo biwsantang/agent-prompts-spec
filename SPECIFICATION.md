@@ -101,6 +101,10 @@ Explain the topic in plain language.
 
 The directory must be named `explain-concept`. Optional `examples/` show concrete applications, `assets/` contain supporting resources, and `evals/` can hold evaluation cases and fixtures. Their internal formats and the presence of evaluations are not conditions of package validity; the package boundary and single-entry rules still apply. A skill or MCP reference expresses a desired capability and is paired with a named instruction in the body. Actual discovery, permissions, and availability remain with the client.
 
+### Example authoring convention
+
+An example demonstrates a use of the canonical prompt and a possible or observed result; it is distinct from an evaluation. Authors may place standalone Markdown files under `examples/` or use a direct child directory with `README.md` and supporting assets. Optional example frontmatter can include `title`, `description`, `kind`, `arguments`, and `prompt-version`; this convention does not add fields to prompt frontmatter or change package validity. `kind` can describe an `illustrative` or `observed` example; absent provenance is unspecified. Argument values correspond to declared prompt arguments and are strings. Missing values leave an example incomplete for rendering. The client renders from the current `PROMPT.md` rather than treating an example as another prompt. An example revision differs from the format version; a past observed result is not evidence of a successful evaluation or of the result for a newer revision.
+
 A prompt that declares capabilities explicitly instructs the agent how to use each one:
 
 ````markdown
