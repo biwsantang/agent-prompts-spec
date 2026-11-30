@@ -42,10 +42,9 @@ export function inspectExamples(directory, data, body) {
         markdown = match[2];
       }
     } catch (error) { errors.push(`${relative}: ${error.message}`); }
-    for (const field of ['title', 'description', 'kind', 'prompt-version']) {
+    for (const field of ['title', 'description']) {
       if (Object.hasOwn(metadata, field) && (typeof metadata[field] !== 'string' || !metadata[field].trim())) errors.push(`${relative}: ${field} must be a nonempty string`);
     }
-    if (metadata.kind !== undefined && !['illustrative', 'observed'].includes(metadata.kind)) errors.push(`${relative}: kind must be illustrative or observed`);
     const supplied = Object.hasOwn(metadata, 'arguments') ? metadata.arguments : {};
     if (!supplied || typeof supplied !== 'object' || Array.isArray(supplied)) errors.push(`${relative}: arguments must be a mapping of strings`);
     else for (const [key, value] of Object.entries(supplied)) {
@@ -55,15 +54,10 @@ export function inspectExamples(directory, data, body) {
     const values = supplied && typeof supplied === 'object' && !Array.isArray(supplied) ? supplied : {};
     const missingArguments = [...declared].filter(name => !Object.hasOwn(values, name));
     const complete = errors.length === 0 && missingArguments.length === 0;
-    const promptVersion = typeof metadata['prompt-version'] === 'string' ? metadata['prompt-version'] : null;
-    const currentVersion = typeof data.metadata?.version === 'string' ? data.metadata.version : null;
-    const revisionStatus = !promptVersion ? 'unspecified' : !currentVersion ? 'unknown' : promptVersion === currentVersion ? 'match' : 'different';
     const fallbackTitle = path.dirname(file) === examples ? path.basename(file, path.extname(file)) : path.basename(path.dirname(file));
     return {
       path: relative, title: typeof metadata.title === 'string' && metadata.title.trim() ? metadata.title : fallbackTitle,
       description: typeof metadata.description === 'string' ? metadata.description : null,
-      kind: ['illustrative', 'observed'].includes(metadata.kind) ? metadata.kind : 'unspecified',
-      promptVersion, currentPromptVersion: currentVersion, revisionStatus,
       arguments: values, markdown, errors, missingArguments, complete,
       renderedPrompt: complete ? render(data, body, values) : null,
     };

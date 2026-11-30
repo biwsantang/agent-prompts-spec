@@ -11,40 +11,34 @@ An **example** demonstrates how the canonical `PROMPT.md` can be used and what r
 | Context | Additional information, files, or circumstances available for the task. |
 | Result | The outcome demonstrated or observed in an example. |
 
-See the [complete create-website package](example-create-website.md), including its illustrative scenario, asset, and evaluation case.
+See the [complete create-website package](example-create-website.md), including a real response and its output artifact.
 
 ## Write an example
 
-A standalone `examples/library-landing.md` can contain optional YAML frontmatter and ordinary Markdown:
+Give each example a descriptive filename so a package can show multiple responses. For a prompt with arguments, provide the example values in optional frontmatter and put the response itself in the Markdown body. This excerpt is from a local explanation pilot:
 
 ````markdown
 ---
-title: Library landing page
-kind: illustrative
 arguments:
-  goal: A welcoming library website with opening hours and events.
+  topic: message queues
 ---
 
-## Context
-
-The library has no existing website.
-
-## Result
-
-An illustrative landing page with hours and an events link.
+Imagine ordering coffee at a busy café. The cashier adds your order to a line
+of tickets. The barista takes a ticket when they’re ready to make the next
+drink.
 ````
 
-Use `title` and `kind` when useful. Optional `description`, `arguments`, and `prompt-version` give a reader more context; `prompt-version` identifies the author's prompt revision, not the Agent Prompts format version. Argument keys name declared prompt arguments and values are strings. An example may omit argument values, particularly when demonstrating context; it is then incomplete for rendering. Prompt packages without arguments can demonstrate usage through context and results.
+The body can contain headings, lists, code, images, or links when they are part of the response; do not require a particular response pattern or add a simulated workflow. An example of an observed response should come from a real run. Do not present an invented response as observed. The response is one result, not a guarantee of future behavior or proof that an evaluation passed. Record run details and prompt revision separately when useful.
 
-`kind: illustrative` describes an authored demonstration; `kind: observed` describes a curated result from an actual execution. If absent, provenance is **unspecified**. An observed example is not proof of a successful evaluation or verification. Label results and evidence honestly, and identify the prompt revision for observed examples when available.
+Example frontmatter may include `title`, `description`, and `arguments`. Argument keys name declared prompt arguments and values are strings. Without all declared values the response remains readable but the current prompt cannot be rendered from that example. A prompt without arguments can use a plain Markdown file without frontmatter.
 
-For a larger example, use `examples/scenario/README.md` with assets alongside it. A single Markdown file and a directory with `README.md` have the same purpose; headings and metadata are recommendations, not mandatory package fields. Relative assets remain within the package. Do not duplicate the canonical prompt body, store a separately maintained rendered prompt, or add a nested `PROMPT.md`.
+For a larger example, use `examples/scenario/README.md` with supporting files, or link to files under the package's `assets/` directory. Relative assets remain within the package. Do not duplicate the canonical prompt body or add a nested `PROMPT.md`.
 
 ## Inspect examples
 
-After `npm ci`, run `node scripts/agent-prompts.mjs examples <package-directory>`. The reference command discovers direct Markdown files in `examples/` and direct child directories containing `README.md`, in deterministic path order. It skips hidden entries, the `assets` directory, and symlink entries, and limits each inspected example to 1 MiB. It reports metadata, source Markdown, missing and unknown arguments, and revision information. It dynamically renders the canonical prompt only when all declared values are present and valid. If a demonstrated `prompt-version` differs from the current author's `metadata.version`, the output labels the difference; the rendered text always uses the current template.
+After `npm ci`, run `node scripts/agent-prompts.mjs examples <package-directory>`. The reference command discovers direct Markdown files in `examples/` and direct child directories containing `README.md`, in deterministic path order. It skips hidden entries, the `assets` directory, and symlink entries, and limits each inspected example to 1 MiB. It returns the response Markdown, argument values, missing arguments, and diagnostics. When all declared argument values are available and valid, it renders the current canonical prompt. That rendering is not necessarily the exact prompt used to produce an older response.
 
-Malformed conventional metadata or unknown argument names are example diagnostics, not additional package conformance requirements. The command exits 1 when an inspected example has errors; missing values alone are reported as incomplete and do not cause an error. Existing examples without frontmatter remain readable with unspecified provenance. This optional inspection does not assess the truth of a result, capability availability, or prompt quality.
+Malformed conventional metadata or unknown argument names are example diagnostics, not additional package conformance requirements. The command exits 1 when an inspected example has errors; missing values alone are reported as incomplete and do not cause an error. The inspector does not assess response provenance, capability availability, or prompt quality.
 
 ## Prompt gallery
 

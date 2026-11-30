@@ -28,7 +28,7 @@ Choose checks that fit the intended task, not a universal response template.
 | Communication | Meaningful, proportionate updates when the task warrants them |
 | Verification | Checks actually executed, their outcomes, and explicit gaps |
 
-For sustained-work prompts, include a recoverable failure and a genuine blocker when they matter. Record the client, model, capabilities, inputs, and environment when available. Fewer tool calls or tokens alone do not establish a better outcome. A formatted answer, an illustrative example, and an observed execution do not by themselves prove an evaluation passed.
+For sustained-work prompts, include a recoverable failure and a genuine blocker when they matter. Record the client, model, capabilities, inputs, and environment when available. Fewer tool calls or tokens alone do not establish a better outcome. A response example or a single execution does not by itself prove an evaluation passed. Record the prompt revision and run conditions with evaluation evidence when useful, outside the response body.
 
 ## Illustrative results and revision
 

@@ -16,4 +16,4 @@ Initial draft specification, schema, reference validator, examples, creator skil
 
 - Preserve Unicode combining marks in generated heading identifiers. Earlier draft identifiers that omitted those marks may require migration; the format does not normalize Unicode.
 
-- Document examples as optional demonstrations with argument values, context, results, and provenance; add optional example inspection without changing package validity.
+- Simplify optional examples to named Markdown responses with optional argument values. The reference example inspector no longer returns `kind`, prompt-revision, or revision-status fields; its JSON output changed. Example metadata remains outside package validity.

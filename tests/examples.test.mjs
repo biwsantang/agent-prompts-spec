@@ -21,27 +21,26 @@ function inspect(root) { const result = validate(root); assert.equal(result.stat
 
 test('discovers standalone and directory examples and renders only complete inputs', () => fixture((root, add) => {
   add('z.md', '# Legacy example\n');
-  add('a.md', '---\ntitle: First\nkind: illustrative\narguments:\n  topic: |\n    queues\n    and retries\n---\n\n## Result\nExample.\n');
-  add('scenario/README.md', '---\ntitle: Observed\nkind: observed\nprompt-version: "1"\narguments: {topic: queues}\n---\n\n## Result\nObserved.\n');
+  add('a.md', '---\ntitle: First\narguments:\n  topic: |\n    queues\n    and retries\n---\n\n## Result\nExample.\n');
+  add('scenario/README.md', '---\ntitle: Response\narguments: {topic: queues}\n---\n\n## Result\nObserved.\n');
   add('assets/README.md', '# Supporting asset, not an example\n');
   const found = inspect(root);
   assert.deepEqual(found.map(item => item.path), ['examples/a.md', 'examples/scenario/README.md', 'examples/z.md']);
-  assert.equal(found[0].kind, 'illustrative'); assert.match(found[0].renderedPrompt, /queues\nand retries/);
-  assert.equal(found[1].kind, 'observed'); assert.equal(found[1].revisionStatus, 'different'); assert.equal(found[1].currentPromptVersion, '2');
-  assert.equal(found[2].kind, 'unspecified'); assert.deepEqual(found[2].missingArguments, ['topic']); assert.equal(found[2].renderedPrompt, null);
+  assert.equal(Object.hasOwn(found[0], 'kind'), false); assert.match(found[0].renderedPrompt, /queues\nand retries/);
+  assert.equal(found[1].markdown.trim(), '## Result\nObserved.');
+  assert.equal(Object.hasOwn(found[1], 'revisionStatus'), false); assert.deepEqual(found[2].missingArguments, ['topic']); assert.equal(found[2].renderedPrompt, null);
   const cli = spawnSync(process.execPath, ['scripts/agent-prompts.mjs', 'examples', root], { encoding: 'utf8' });
   assert.equal(cli.status, 0); assert.equal(JSON.parse(cli.stdout).examples[2].complete, false);
 }));
 
 test('reports invalid example metadata without invalidating the prompt package', () => fixture((root, add) => {
-  add('unknown.md', '---\narguments: {other: value}\nkind: observed\n---\n\n## Result\nExample.\n');
-  add('wrong.md', '---\narguments: {topic: 12}\nkind: invented\n---\n\nExample.\n');
+  add('unknown.md', '---\narguments: {other: value}\n---\n\n## Result\nExample.\n');
+  add('wrong.md', '---\narguments: {topic: 12}\n---\n\nExample.\n');
   add('bad.md', '---\n- not\n- a mapping\n---\n\nExample.\n');
   add('null.md', '---\narguments: null\n---\n\nExample.\n');
   const found = inspect(root);
   assert.ok(found.find(item => item.path.endsWith('unknown.md')).errors.some(error => error.includes('undeclared example argument: other')));
   assert.ok(found.find(item => item.path.endsWith('wrong.md')).errors.some(error => error.includes('must be a string')));
-  assert.ok(found.find(item => item.path.endsWith('wrong.md')).errors.some(error => error.includes('kind must be')));
   assert.ok(found.find(item => item.path.endsWith('bad.md')).errors.some(error => error.includes('must be a mapping')));
   assert.ok(found.find(item => item.path.endsWith('null.md')).errors.some(error => error.includes('arguments must be a mapping')));
   assert.ok(found.every(item => item.renderedPrompt === null));
@@ -52,8 +51,8 @@ test('reports invalid example metadata without invalidating the prompt package',
 test('omitted examples and prompts with no arguments remain usable', () => fixture((root, add) => {
   assert.deepEqual(inspect(root), []);
   fs.writeFileSync(path.join(root, 'PROMPT.md'), '---\nname: sample\ndescription: A task.\n---\n\nDo the task.\n');
-  add('context.md', '## Context\nA small change.\n\n## Result\nA possible review.\n');
-  const [example] = inspect(root); assert.equal(example.complete, true); assert.equal(example.kind, 'unspecified');
+  add('answer.md', 'The queue holds work until a consumer is ready.\n');
+  const [example] = inspect(root); assert.equal(example.complete, true); assert.equal(example.markdown.trim(), 'The queue holds work until a consumer is ready.');
   assert.match(example.renderedPrompt, /Do the task/);
 }));
 

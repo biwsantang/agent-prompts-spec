@@ -32,20 +32,18 @@ for (const item of examples) {
   if (fs.existsSync(evaluationPath)) page += `\n## Evaluation plan\n\nThis is a case definition, not a recorded result.\n\n\`\`\`json\n${fs.readFileSync(evaluationPath, 'utf8').trimEnd()}\n\`\`\`\n`;
   guides.set(`example-${item.name}`, page);
 }
-gallery += `\n[Explore the complete create-website package](${siteUrl}${basePath}/guides/example-create-website/), including its scenario, asset, and evaluation fixture.\n`;
+gallery += `\n[Explore the complete create-website package](${siteUrl}${basePath}/guides/example-create-website/), including its response, artifact, and evaluation fixture.\n`;
 guides.set('examples', gallery);
 const sample = examples.find(item => item.name === 'create-website');
 const scenarioSource = fs.readFileSync('examples/create-website/examples/library-landing.md', 'utf8');
 const scenarioHeader = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(scenarioSource);
 const scenarioMetadata = scenarioHeader ? YAML.parse(scenarioHeader[1]) : {};
 const scenario = scenarioSource.slice(scenarioHeader?.[0].length ?? 0)
-  .replace(/^## /gm, '### ')
-  .replace('../assets/library-layout.svg', `${basePath}/showcase/create-website/library-layout.svg`)
-  .replace('../evals/files/library-brief.md', 'https://github.com/biwsantang/agent-prompts-spec/blob/main/examples/create-website/evals/files/library-brief.md');
+  .replace('../assets/library-landing.html', `${basePath}/showcase/create-website/library-landing.html`);
 const evaluation = fs.readFileSync('examples/create-website/evals/evals.json', 'utf8');
 const brief = fs.readFileSync('examples/create-website/evals/files/library-brief.md', 'utf8');
 const exampleValues = YAML.stringify({ arguments: scenarioMetadata.arguments ?? {} }, { lineWidth: 0 }).trimEnd();
-guides.set('example-create-website', guides.get('example-create-website') + `\n\`\`\`\`markdown\n${sample.content.trimEnd()}\n\`\`\`\`\n\n## Illustrative scenario\n\nProvenance: ${scenarioMetadata.kind ?? 'unspecified'}. Argument values for the canonical prompt:\n\n\`\`\`yaml\n${exampleValues}\n\`\`\`\n\n${scenario}\n\n![Illustrative library layout; not a recorded execution](${basePath}/showcase/create-website/library-layout.svg)\n\n## Evaluation plan and fixture\n\nThese are input and expected outcome, not observed results.\n\n\`\`\`json\n${evaluation.trimEnd()}\n\`\`\`\n\n\`\`\`markdown\n${brief.trimEnd()}\n\`\`\`\n`);
+guides.set('example-create-website', guides.get('example-create-website') + `\n\`\`\`\`markdown\n${sample.content.trimEnd()}\n\`\`\`\`\n\n## Example response\n\nArgument values for the canonical prompt:\n\n\`\`\`yaml\n${exampleValues}\n\`\`\`\n\n${scenario}\n\n## Evaluation plan and fixture\n\nThese are input and expected outcome, not observed results.\n\n\`\`\`json\n${evaluation.trimEnd()}\n\`\`\`\n\n\`\`\`markdown\n${brief.trimEnd()}\n\`\`\`\n`);
 const spec = fs.readFileSync('SPECIFICATION.md', 'utf8');
 const gitRevision = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
 const gitStatus = spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' });
@@ -60,7 +58,7 @@ fs.mkdirSync(`${output}/guides`, { recursive: true });
 fs.mkdirSync(`${output}/reference`, { recursive: true });
 fs.mkdirSync(`${publicDir}/markdown`, { recursive: true });
 fs.mkdirSync(`${publicDir}/showcase/create-website`, { recursive: true });
-fs.copyFileSync('examples/create-website/assets/library-layout.svg', `${publicDir}/showcase/create-website/library-layout.svg`);
+fs.copyFileSync('examples/create-website/assets/library-landing.html', `${publicDir}/showcase/create-website/library-landing.html`);
 for (const [slug, source] of guides) {
   const title = source.match(/^# (.+)/)?.[1] ?? slug;
   const contents = source.replaceAll('](../conformance/cases.json)', '](../../conformance/cases.json)').replaceAll('](../schemas/prompt.schema.json)', '](../../schemas/prompt.schema.json)').replace(/\]\(([a-z0-9-]+)\.md(#[^)]*)?\)/g, '](../$1/$2)');
