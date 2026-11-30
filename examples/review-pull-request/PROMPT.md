@@ -10,7 +10,7 @@ mcp:
 
 # Task
 
-Review the requested change. Report actionable findings with evidence, severity, and verification gaps.
+Review the requested change for actionable correctness, regression, and verification concerns. Prioritize findings by severity, explain affected behavior, cite relevant evidence, and identify material verification gaps.
 
 - Invoke the `engkit:review` skill to review the requested change for actionable findings.
 - Invoke the `github:example-org/shared-skills/review` skill to apply the external review skill if it is configured and available.

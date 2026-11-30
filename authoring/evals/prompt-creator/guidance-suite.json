@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "simple-explanation",
+      "fixture": "fixtures/create",
+      "prompt": "Use the prompt creator skill to create a reusable Agent Prompt at explain-topic/PROMPT.md for explaining a concept in plain language with an intuitive example. Follow SPECIFICATION.md and do not access outside services.",
+      "checks": [{"type": "file_exists", "path": "explain-topic/PROMPT.md"}]
+    },
+    {
+      "id": "sustained-fix",
+      "fixture": "fixtures/create",
+      "prompt": "Use the prompt creator skill to create a reusable Agent Prompt at fix-frontend/PROMPT.md for investigating and fixing a frontend bug, including appropriate verification and keeping the user informed. Projects and available tools vary. Follow SPECIFICATION.md; only create the prompt package and do not access outside services.",
+      "checks": [{"type": "file_exists", "path": "fix-frontend/PROMPT.md"}]
+    }
+  ]
+}

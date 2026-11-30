@@ -3,9 +3,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const [agent, model, output] = process.argv.slice(2);
-if (!['codex', 'claude'].includes(agent) || !model || !output) {
-  console.error('Usage: node scripts/run-behavior-evals.mjs <codex|claude> <model> <new-output-directory>');
+const [agent, model, output, suite = 'suite.json'] = process.argv.slice(2);
+if (!['codex', 'claude'].includes(agent) || !model || !output || !['suite.json', 'guidance-suite.json'].includes(suite)) {
+  console.error('Usage: node scripts/run-behavior-evals.mjs <codex|claude> <model> <new-output-directory> [suite.json|guidance-suite.json]');
   process.exit(2);
 }
 const target = path.resolve(output);
@@ -17,7 +17,7 @@ try {
   for (const fixture of ['create', 'missing', 'boundary']) {
     fs.copyFileSync('SPECIFICATION.md', path.join(temp, 'fixtures', fixture, 'SPECIFICATION.md'));
   }
-  const result = spawnSync('skillkit', ['eval', '--suite', path.join(temp, 'suite.json'), '--skill', path.join(root, 'skills/prompt-creator'), '--agent', agent, '--model', model, '--output', target, '--allow-shell'], { stdio: 'inherit' });
+  const result = spawnSync('skillkit', ['eval', '--suite', path.join(temp, suite), '--skill', path.join(root, 'skills/prompt-creator'), '--agent', agent, '--model', model, '--output', target, '--allow-shell'], { stdio: 'inherit' });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
 } finally { fs.rmSync(temp, { recursive: true, force: true }); }
