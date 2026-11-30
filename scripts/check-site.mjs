@@ -76,10 +76,11 @@ const scenarioSource = fs.readFileSync('examples/create-website/examples/library
 const scenarioHeader = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(scenarioSource);
 const scenarioMetadata = YAML.parse(scenarioHeader[1]);
 assert.ok(detail.includes(scenarioMetadata.arguments.goal));
-assert.ok(detail.includes(`Provenance: ${scenarioMetadata.kind}`));
+assert.ok(detail.includes('## Example response'));
+assert.ok(detail.includes(scenarioSource.slice(scenarioHeader[0].length).trim().replace('../assets/library-landing.html', `${baseUrl.pathname.replace(/\/$/, '')}/showcase/create-website/library-landing.html`)));
 for (const file of ['PROMPT.md', 'evals/evals.json', 'evals/files/library-brief.md']) assert.ok(detail.includes(fs.readFileSync(`examples/create-website/${file}`, 'utf8').trimEnd()), `missing example material ${file}`);
-const illustration = await fetch(new URL('showcase/create-website/library-layout.svg', baseUrl));
-assert.equal(await illustration.text(), fs.readFileSync('examples/create-website/assets/library-layout.svg', 'utf8'));
+const artifact = await fetch(new URL('showcase/create-website/library-landing.html', baseUrl));
+assert.equal(await artifact.text(), fs.readFileSync('examples/create-website/assets/library-landing.html', 'utf8'));
 const changes = await (await fetch(new URL('markdown/changes.md', baseUrl))).text();
 assert.ok(changes.includes(record.sha256));
 if (record.sourceRevision) assert.ok(changes.includes(record.sourceRevision));
@@ -127,8 +128,7 @@ try {
       assert.equal(overflowingMarkdown, 0, `${route}: Markdown examples must wrap within their code blocks`);
     }
     if (route === 'guides/example-create-website/') {
-      assert.equal(await page.locator('main h3#context').count(), 1, 'scenario context must be nested under the scenario');
-      assert.equal(await page.locator('main h3#result').count(), 1, 'scenario result must be nested under the scenario');
+      assert.equal(await page.locator('main h2#example-response').count(), 1, 'example response must be visible');
     }
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(`${route}: page overflows at ${width}px`);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
