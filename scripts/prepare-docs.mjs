@@ -39,6 +39,7 @@ const scenarioSource = fs.readFileSync('examples/create-website/examples/library
 const scenarioHeader = /^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/.exec(scenarioSource);
 const scenarioMetadata = scenarioHeader ? YAML.parse(scenarioHeader[1]) : {};
 const scenario = scenarioSource.slice(scenarioHeader?.[0].length ?? 0)
+  .replace(/^## /gm, '### ')
   .replace('../assets/library-layout.svg', `${basePath}/showcase/create-website/library-layout.svg`)
   .replace('../evals/files/library-brief.md', 'https://github.com/biwsantang/agent-prompts-spec/blob/main/examples/create-website/evals/files/library-brief.md');
 const evaluation = fs.readFileSync('examples/create-website/evals/evals.json', 'utf8');

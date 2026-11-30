@@ -3,3 +3,5 @@
 .hero { padding-block: clamp(2rem, 6vw, 5rem); }
 /* The shortcut hint otherwise becomes part of the visible label while the search button's accessible name is only “Search”. */
 site-search button[data-open-modal] > kbd { display: none !important; }
+/* Prompt examples contain prose; wrap long Markdown lines without changing copied text. */
+.expressive-code pre[data-language='markdown'] .ec-line .code { white-space: pre-wrap; overflow-wrap: anywhere; }
